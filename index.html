@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paghe Study Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: a "registro paghe" ledger. Cool paper, petrol-teal ink accent, amber marks for Italian terms.
+   Layout: fixed left index (modules + tools), reading column ~68ch, calculations in mono ledger boxes. */
+:root{
+  --paper:#f4f6f3; --card:#ffffff; --ink:#1c2830; --muted:#5b6b73; --rule:#d9e0dc;
+  --accent:#0d6b67; --accent-soft:#e2f0ee; --it:#9a5b12; --it-soft:#fbf1e1;
+  --good:#2e7d4f; --warn:#b26b00; --bad:#b3261e;
+  --display:"Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --shadow:0 1px 2px rgba(20,40,40,.06), 0 4px 14px rgba(20,40,40,.06);
+  --on-accent:#ffffff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#11181b; --card:#172126; --ink:#e3ebe8; --muted:#97a8a6; --rule:#2a3a3f;
+    --accent:#4fc1b8; --accent-soft:#16312f; --it:#f0b464; --it-soft:#2e2414;
+    --good:#5fc58a; --warn:#f0a43a; --bad:#ff8a80; --shadow:none; --on-accent:#0b1416; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11181b; --card:#172126; --ink:#e3ebe8; --muted:#97a8a6; --rule:#2a3a3f;
+  --accent:#4fc1b8; --accent-soft:#16312f; --it:#f0b464; --it-soft:#2e2414;
+  --good:#5fc58a; --warn:#f0a43a; --bad:#ff8a80; --shadow:none; --on-accent:#0b1416; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.45rem;font-weight:700;margin-top:2rem}
+h3{font-size:1.12rem;font-weight:700;margin-top:1.5rem}
+p,li{max-width:68ch}
+.shell{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--rule);background:var(--card);padding:18px 14px 30px}
+.brand{display:flex;flex-direction:column;gap:2px;padding:4px 8px 14px;border-bottom:1px solid var(--rule);margin-bottom:12px}
+.brand b{font-family:var(--display);font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:.85rem}
+.navgroup{margin:14px 0 4px;padding:0 8px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+nav a{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.3}
+nav a:hover{background:var(--accent-soft)}
+nav a.active{background:var(--accent);color:var(--on-accent)}
+nav .num{font-family:var(--mono);font-size:.75rem;width:22px;flex:none;opacity:.75}
+nav .dot{margin-left:auto;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+nav .dot.done{background:var(--good);border-color:var(--good)}
+nav a.active .dot{border-color:currentColor}
+main{padding:28px clamp(16px,4vw,56px) 80px;min-width:0}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.crumb{color:var(--muted);font-size:.9rem}
+.menu-btn{display:none;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
+.view{display:block;margin-bottom:48px}
+html.js-ready .view{display:none;margin-bottom:0}
+html.js-ready .view.on{display:block}
+html:not(.js-ready) aside,html:not(.js-ready) .menu-btn,html:not(.js-ready) #v-cards,html:not(.js-ready) #v-quiz,html:not(.js-ready) #v-lab{display:none}
+html:not(.js-ready) .shell{display:block}
+.nojs-note{margin:0 0 20px;padding:12px 16px;border-left:4px solid var(--warn);background:var(--it-soft);border-radius:0 10px 10px 0;max-width:72ch}
+html.js-ready .nojs-note{display:none}
+.lede{font-size:1.1rem;color:var(--muted);max-width:68ch;margin:.6rem 0 1.2rem}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.it{color:var(--it);font-style:italic;font-weight:600}
+.chip{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.chip.it-chip{background:var(--it-soft);color:var(--it)}
+.chip.new{background:var(--it-soft);color:var(--it)}
+.term{border:0;border-bottom:1.5px dotted var(--it);border-radius:0;cursor:pointer;color:inherit;background:none;padding:0;margin:0;font:inherit;line-height:inherit;display:inline}
+.term:hover{background:var(--it-soft)}
+.pop{position:absolute;z-index:50;max-width:min(380px,92vw);background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--it);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:.95rem;line-height:1.5}
+.pop h4{font-size:1rem;margin:0 0 2px}
+.pop .full{color:var(--it);font-style:italic;font-size:.88rem;margin-bottom:6px}
+.pop .x{position:absolute;top:6px;right:8px;border:0;background:none;color:var(--muted);font-size:1.1rem}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 10px 10px 0;margin:1rem 0;max-width:72ch}
+.callout.warn{border-color:var(--warn);background:var(--it-soft)}
+.callout p{margin:.3rem 0}
+.ledger{font-family:var(--mono);font-size:.86rem;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow-x:auto;max-width:78ch;line-height:1.7;white-space:pre}
+.tablewrap{overflow-x:auto;max-width:100%;margin:1rem 0}
+table{border-collapse:collapse;font-size:.93rem;min-width:420px}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--display);font-weight:700;font-size:.82rem;letter-spacing:.02em;background:var(--accent-soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:.86rem}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:1rem 0}
+.cmp .card h4{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.tag-c{background:#e6eefc;color:#1e4fa8}
+.tag-m{background:#ece7f7;color:#5a3a9c}
+:root[data-theme="dark"] .tag-c{background:#1b2a44;color:#9dbbf4}
+:root[data-theme="dark"] .tag-m{background:#2a2140;color:#c4adf2}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tag-c{background:#1b2a44;color:#9dbbf4}:root:not([data-theme="light"]) .tag-m{background:#2a2140;color:#c4adf2}}
+.checks{list-style:none;padding:0;margin:.6rem 0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.checks input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.done-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:28px;padding:16px 18px;border:1px dashed var(--accent);border-radius:12px}
+.btn{display:inline-block;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:8px;padding:8px 16px;font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+.btn.small{padding:5px 10px;font-size:.88rem}
+.bar{height:10px;border-radius:99px;background:var(--rule);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat b{font-family:var(--display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.9rem}
+.modlist{display:grid;gap:8px}
+.modrow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink)}
+.modrow:hover{border-color:var(--accent)}
+.modrow .n{font-family:var(--mono);color:var(--muted)}
+.modrow small{display:block;color:var(--muted)}
+.pill{font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--good);border-color:var(--good);color:var(--on-accent)}
+.week{margin:18px 0}
+.week h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.session{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);margin:8px 0}
+.session input{width:18px;height:18px;margin-top:4px;accent-color:var(--accent)}
+.session.done{opacity:.7}
+.session.done .stitle{text-decoration:line-through}
+.stitle{font-weight:700}
+.session ul{margin:.3rem 0 0;padding-left:1.1rem;font-size:.93rem}
+/* flashcards */
+.fc-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:10px}
+.fc{width:min(620px,100%);min-height:260px;perspective:1200px;cursor:pointer}
+.fc-inner{position:relative;width:100%;min-height:260px;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fc-inner{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:26px 28px;display:flex;flex-direction:column;justify-content:center;gap:10px;box-shadow:var(--shadow);overflow:auto}
+.fc-back{transform:rotateY(180deg);border-top:5px solid var(--accent)}
+.fc-face .q{font-family:var(--display);font-size:1.3rem;font-weight:700;text-wrap:balance}
+.fc-face .meta{position:absolute;top:12px;left:16px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.fc-ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+select,input[type=number],input[type=text],input[type=date],textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:6px 10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted);font-weight:600}
+/* quiz */
+.qopt{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;margin:8px 0}
+.qopt:hover{border-color:var(--accent)}
+.qopt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--card))}
+.qopt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.explain{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--accent-soft)}
+/* glossary */
+.gl{display:grid;gap:10px}
+.gl .g{padding:12px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+.gl .g b{font-family:var(--display)}
+.gl .g .full{color:var(--it);font-style:italic;font-size:.9rem}
+.gl .g.hit{outline:3px solid var(--it)}
+.letters{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.letters a{font-family:var(--mono);font-size:.85rem;padding:2px 7px;border:1px solid var(--rule);border-radius:6px;text-decoration:none}
+/* lab */
+.calc{display:grid;gap:12px}
+.calc .inputs{display:flex;flex-wrap:wrap;gap:12px}
+.out{font-family:var(--mono);font-size:.88rem}
+.out td{font-family:var(--mono)}
+.note{font-size:.88rem;color:var(--muted)}
+.foot{margin-top:40px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 25% 0 0;z-index:40;transform:translateX(-105%);transition:transform .25s;height:100%;box-shadow:0 0 40px rgba(0,0,0,.25)}
+  aside.open{transform:none}
+  .menu-btn{display:inline-block}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+@media print{aside,.topbar,.done-bar{display:none}.shell{display:block}.view{display:block!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside id="side" aria-label="Hub navigation">
+  <div class="brand"><b>Paghe Study Hub</b><span>Italian payroll, explained in English</span></div>
+  <nav id="nav"></nav>
+</aside>
+<main>
+<div class="nojs-note">This browser did not run the interactive part of the hub (menu, flashcards, quiz, calculators), maybe because of an old browser or company security settings. All the lessons are below as one long page. For the full version, open the same link on your phone or a personal computer.</div>
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-controls="side" aria-expanded="false">Menu</button>
+  <span class="crumb" id="crumb">Home</span>
+  <span class="crumb" id="topProgress"></span>
+</div>
+
+<!-- ============ HOME ============ -->
+<section class="view" id="v-home">
+  <span class="chip">Your dashboard</span>
+  <h1 style="margin-top:8px">Ciao! Learn the rules behind the payslip.</h1>
+  <p class="lede">If you already run payroll in software like Zucchetti, this hub explains <em>why</em> the software produces each number, so you can check it, explain it to a client, and handle any CCNL. Everything is in English; the Italian words you meet at work are marked like this: <span class="it">busta paga</span>. Underlined words open a short definition.</p>
+  <div class="grid g3" id="stats"></div>
+  <h2>Where to start</h2>
+  <div class="grid g2" style="margin-top:12px">
+    <div class="card"><h3 style="margin-top:0">1. Follow the 4-week plan</h3><p>20 short sessions (40–60 minutes). Each one says what to read, which flashcards to drill and what to look for in a real <span class="it">cedolino</span> at work. Tick sessions as you finish them.</p><a class="btn small" href="#plan">Open the study plan</a></div>
+    <div class="card"><h3 style="margin-top:0">2. Learn the method, not every CCNL</h3><p>Every CCNL answers the same 15 questions. Module 15 gives you that checklist. The examples use <span class="chip tag-c">Commercio</span> and <span class="chip tag-m">Metalmeccanico</span> because you meet them most.</p><a class="btn small ghost" href="#m15">See the CCNL checklist</a></div>
+    <div class="card"><h3 style="margin-top:0">3. Practise with real numbers</h3><p>The Practice lab has calculators for hourly pay, gross to net (2026 rules), sick pay, TFR and <span class="it">ratei</span>. Use them to double-check a payslip.</p><a class="btn small ghost" href="#lab">Open the lab</a></div>
+    <div class="card"><h3 style="margin-top:0">4. Test yourself</h3><p>Flashcards repeat what you mark as "still learning". The quiz explains every answer.</p><a class="btn small ghost" href="#cards">Flashcards</a> <a class="btn small ghost" href="#quiz">Quiz</a></div>
+  </div>
+  <h2>Modules</h2>
+  <div class="modlist" id="homeMods" style="margin-top:12px"></div>
+  <h2>Save your progress</h2>
+  <p>Progress is kept in this browser only. To move it to another device, copy your progress code and paste it there.</p>
+  <div class="toolbar"><button class="btn small" id="copyProg">Copy progress code</button><button class="btn small ghost" id="showImport">Paste a progress code</button><button class="btn small ghost" id="resetProg">Reset progress</button><span class="note" id="progMsg"></span></div>
+  <div id="importBox" hidden><textarea id="importText" rows="3" style="width:100%;max-width:680px" placeholder="Paste the code here"></textarea><br><button class="btn small" id="doImport">Load progress</button></div>
+  <div class="callout warn"><p><b>Figures are checked as of November 2026.</b> Tax and contribution values change every January, and CCNL tables change with each renewal. Before you use a number for a real client, confirm it on the current CCNL text, the INPS circular or with the <span class="it">consulente del lavoro</span>. Sources are listed on the Sources page.</p></div>
+</section>
+
+<!-- ============ PLAN ============ -->
+<section class="view" id="v-plan">
+  <span class="chip">Study plan</span>
+  <h1 style="margin-top:8px">Four weeks, twenty sessions</h1>
+  <p class="lede">Five sessions a week, about 45 minutes each. Week 1 builds the base (how a payslip is made). Week 2 covers absences, the part that causes most payroll errors. Week 3 covers extra pay, TFR and the end of employment. Week 4 is about deadlines, benefits and full practice.</p>
+  <div class="bar" style="max-width:520px"><i id="planBar" style="width:0"></i></div>
+  <p class="note" id="planTxt"></p>
+  <div id="planList"></div>
+</section>
+
+<!-- ============ MODULE 1 ============ -->
+<section class="view module" id="v-m1" data-mod="m1">
+  <span class="chip">Module 1 · 30 min</span>
+  <h1 style="margin-top:8px">How Italian payroll works</h1>
+  <p class="lede">Before any calculation, know who sets the rules and who receives the money. Most payroll questions are answered by asking "which source decides this?".</p>
+
+  <h2>Four layers of rules</h2>
+  <p>Payroll rules come from four layers. A lower layer can only <b>improve</b> what the layer above gives to the worker, never reduce it (this is the <span class="it">principio del favor</span>).</p>
+  <div class="tablewrap"><table>
+    <tr><th>Layer</th><th>Italian name</th><th>What it decides</th><th>Example</th></tr>
+    <tr><td>1. Law</td><td><span class="it">Legge</span>, Codice Civile, D.Lgs.</td><td>Minimum rights for everybody, taxes, contributions</td><td>4 weeks of holiday minimum (D.Lgs. 66/2003); INPS sick pay 50% from day 4</td></tr>
+    <tr><td>2. National contract</td><td>CCNL</td><td>Pay tables, levels, hours, extra months, top-ups</td><td>Commercio pays a 14th month; Metalmeccanico does not</td></tr>
+    <tr><td>3. Company agreement</td><td><span class="it">Contratto integrativo / accordo aziendale</span></td><td>Bonuses, welfare, local hours</td><td>A <span class="it">premio di risultato</span> taxed at 1% in 2026</td></tr>
+    <tr><td>4. Individual contract</td><td><span class="it">Lettera di assunzione</span></td><td>Level, superminimo, part-time %, benefits</td><td>€150 superminimo assorbibile</td></tr>
+  </table></div>
+
+  <h2>The actors</h2>
+  <div class="grid g2">
+    <div class="card"><b>The employer</b> is the <span class="it">sostituto d'imposta</span>: it calculates tax and the worker's contributions, deducts them from pay and pays them to the State with the F24.</div>
+    <div class="card"><b>INPS</b> collects pension and social contributions and pays benefits: sick pay, maternity, parental leave, NASpI. Often the employer <em>advances</em> the INPS benefit in the payslip and then deducts it from the contributions it owes (<span class="it">conguaglio</span>).</div>
+    <div class="card"><b>INAIL</b> insures against accidents at work. Only the employer pays the premium. INAIL pays the indemnity for <span class="it">infortunio</span>.</div>
+    <div class="card"><b>Agenzia delle Entrate</b> receives IRPEF withholdings, the CU and the 770. The <b>Consulente del lavoro</b> prepares payroll for client companies.</div>
+  </div>
+
+  <h2>The monthly cycle</h2>
+  <div class="ledger">1. Collect variables     → presenze, ferie, malattia, straordinari, note spese
+2. Calculate the cedolino → gross pay, INPS, IRPEF, net pay
+3. Print the LUL         → by the end of the following month
+4. Pay F24               → by the 16th of the following month
+                          (IRPEF withheld + INPS employer + employee share)
+5. Send UniEmens         → by the end of the following month (INPS data per worker)</div>
+  <p>Example: payroll of <b>October</b> is paid to workers at the end of October or early November. The F24 for October is due by <b>16 November</b>. The UniEmens for October is due by <b>30 November</b>.</p>
+
+  <h2>Two types of worker you must recognise</h2>
+  <p>Many rules depend on the <span class="it">qualifica</span>: <span class="it">operaio</span> (manual worker), <span class="it">impiegato</span> (clerical/technical), <span class="it">quadro</span> (middle manager), <span class="it">dirigente</span> (executive, separate CCNL). For example, INPS pays sick pay to an <em>operaio</em> in industry but not to an <em>impiegato</em> in industry. In the commerce sector INPS pays both. You will see why this matters in Module 7.</p>
+
+  <div class="callout"><p><b>At work:</b> in Zucchetti the CCNL code, level and qualifica are in the employee master data (<span class="it">anagrafica dipendente</span>). When a number looks wrong, check these three fields first.</p></div>
+</section>
+
+<!-- ============ MODULE 2 ============ -->
+<section class="view module" id="v-m2" data-mod="m2">
+  <span class="chip">Module 2 · 35 min</span>
+  <h1 style="margin-top:8px">Reading the payslip</h1>
+  <p class="lede">The <span class="it">busta paga</span> (also <span class="it">cedolino</span>) has the same five zones in every software. Learn the zones and you can read any layout.</p>
+
+  <h2>The five zones</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Zone</th><th>What you find</th><th>Check</th></tr>
+    <tr><td>1. Header (<span class="it">intestazione</span>)</td><td>Company, worker, codice fiscale, hire date, CCNL, level, qualifica, part-time %, INPS and INAIL positions</td><td>Correct level and CCNL? Correct part-time %?</td></tr>
+    <tr><td>2. Fixed elements (<span class="it">elementi fissi della retribuzione</span>)</td><td>Paga base, contingenza, EDR/terzo elemento, scatti di anzianità, superminimo</td><td>Is the total ≥ the CCNL minimum for the level?</td></tr>
+    <tr><td>3. Body (<span class="it">corpo</span>)</td><td>One line per item (<span class="it">voce</span>): code, description, hours/days, rate, <span class="it">competenze</span> (+) and <span class="it">trattenute</span> (−)</td><td>Hours × rate = amount? Absences coded correctly?</td></tr>
+    <tr><td>4. Contributions and tax</td><td>Imponibile previdenziale, INPS employee share, imponibile fiscale, IRPEF lorda, detrazioni, IRPEF netta, addizionali</td><td>Rates and bases (Modules 4 and 5)</td></tr>
+    <tr><td>5. Bottom (<span class="it">piede</span>)</td><td>Net pay (<span class="it">netto in busta</span>), year-to-date totals (<span class="it">progressivi</span>), ferie/ROL balances, TFR accrued</td><td>Balances move correctly month to month?</td></tr>
+  </table></div>
+
+  <h2>The fixed elements, one by one</h2>
+  <ul>
+    <li><b>Paga base / minimo tabellare</b>: the base monthly amount for the level, fixed by the CCNL table.</li>
+    <li><b>Contingenza</b>: an old cost-of-living allowance, frozen in 1992 but still shown as a separate line in some CCNL (Commercio shows it; Metalmeccanico merged it into the minimo).</li>
+    <li><b>EDR</b> (€10.33) and <b>terzo elemento</b>: small fixed amounts from old agreements. Commercio has a terzo elemento of €2.07.</li>
+    <li><b>Scatti di anzianità</b>: fixed increases for seniority. Commercio: one every 3 years, max 10. Metalmeccanico: one every 2 years, max 5.</li>
+    <li><b>Superminimo</b>: extra pay agreed with the worker. If <span class="it">assorbibile</span>, it can be absorbed by future CCNL increases (the gross stays the same, the superminimo goes down).</li>
+  </ul>
+
+  <h2>Two "imponibili", not one</h2>
+  <p>A payslip calculates two different bases:</p>
+  <div class="ledger">Imponibile previdenziale (INPS base) = all pay items, minus the few that are exempt
+Imponibile fiscale (IRPEF base)      = imponibile previdenziale − INPS paid by the worker
+                                       (− other deductible items, e.g. pension fund contributions)</div>
+  <p>The worker's INPS share reduces the tax base. This is why IRPEF is always calculated <em>after</em> contributions.</p>
+
+  <h2>Worked example: one line in the body</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> IV level, 5 overtime hours</h4>
+      <div class="ledger">Monthly minimum  1,818.75
+Hourly rate      1,818.75 / 168 = 10.8259
+Overtime +15%    10.8259 × 1.15 = 12.4498
+5 hours          12.4498 × 5    = 62.25</div></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> C3, 1 day unpaid leave</h4>
+      <div class="ledger">Monthly minimum  2,211.43
+Hourly rate      2,211.43 / 173 = 12.7828
+8 hours unpaid   12.7828 × 8    = −102.26
+(trattenuta "permesso non retribuito")</div></div>
+  </div>
+  <div class="callout"><p><b>Habit to build:</b> for every line, ask "where does this rate come from?" The answer is always one of: the CCNL table, a divisor, a percentage from law or CCNL, or the worker's own contract.</p></div>
+</section>
+
+<!-- ============ MODULE 3 ============ -->
+<section class="view module" id="v-m3" data-mod="m3">
+  <span class="chip">Module 3 · 40 min</span>
+  <h1 style="margin-top:8px">Pay: levels, divisors and RAL</h1>
+  <p class="lede">Gross pay starts from the CCNL table for the worker's level. Divisors turn the monthly amount into daily and hourly rates. RAL is the yearly gross.</p>
+
+  <h2>Levels (<span class="it">livelli di inquadramento</span>)</h2>
+  <p>Each CCNL has a ladder of levels. The level decides the minimum pay, the trial period and the notice period.</p>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> 8 levels</h4><p>Quadro, then I (highest) to VII (lowest). Level IV is the most common (qualified sales staff, accounting clerks). Pay is for <b>14 months</b>.</p></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> 9 levels</h4><p>Since 2021: D1, D2 (basic), C1, C2, C3 (skilled/technical; C3 = old 5th level), B1, B2, B3, A1 (quadri). Pay is for <b>13 months</b>, plus the <span class="it">elemento perequativo</span> (€485 in June) for workers with no company bonus.</p></div>
+  </div>
+
+  <h3>Current minimum tables (gross per month)</h3>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> from 1 Nov 2026</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Level</th><th class="n">Total minimum*</th></tr>
+        <tr><td>Quadro</td><td class="n">3,047.05</td></tr>
+        <tr><td>I</td><td class="n">2,560.87</td></tr>
+        <tr><td>II</td><td class="n">2,283.00</td></tr>
+        <tr><td>III</td><td class="n">2,024.38</td></tr>
+        <tr><td>IV</td><td class="n">1,818.75</td></tr>
+        <tr><td>V</td><td class="n">1,691.70</td></tr>
+        <tr><td>VI</td><td class="n">1,570.16</td></tr>
+        <tr><td>VII</td><td class="n">1,422.27</td></tr>
+      </table></div>
+      <p class="note">*paga base + contingenza + terzo elemento (Quadro includes the €260.76 indennità di funzione). Next step: 1 Feb 2027. The CCNL expires 31 Mar 2027.</p></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> from 1 Jun 2026</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Level</th><th class="n">Minimo tabellare</th></tr>
+        <tr><td>A1</td><td class="n">2,907.01</td></tr>
+        <tr><td>B3</td><td class="n">2,838.99</td></tr>
+        <tr><td>B2</td><td class="n">2,542.98</td></tr>
+        <tr><td>B1</td><td class="n">2,370.33</td></tr>
+        <tr><td>C3</td><td class="n">2,211.43</td></tr>
+        <tr><td>C2</td><td class="n">2,064.88</td></tr>
+        <tr><td>C1</td><td class="n">2,022.12</td></tr>
+        <tr><td>D2</td><td class="n">1,979.37</td></tr>
+        <tr><td>D1</td><td class="n">1,784.94</td></tr>
+      </table></div>
+      <p class="note">Renewal signed 22 Nov 2025, valid to 30 Jun 2028. Next increases: 1 Jun 2027 and 1 Jun 2028.</p></div>
+  </div>
+
+  <h2>Divisors (<span class="it">divisori</span>)</h2>
+  <p>Monthly-paid workers (<span class="it">mensilizzati</span>) get the same monthly pay whether the month has 20 or 23 working days. To pay an hour or a day (overtime, unpaid leave, a hire in the middle of the month) you divide the monthly pay by the CCNL divisor.</p>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Hourly divisor</th><th>Daily divisor</th></tr>
+    <tr><td><span class="chip tag-c">Commercio</span></td><td class="n">168</td><td class="n">26</td></tr>
+    <tr><td><span class="chip tag-m">Metalmeccanico</span></td><td class="n">173</td><td>Hours are the usual unit; check the CCNL for daily cases</td></tr>
+  </table></div>
+  <p>Why 173? 40 hours × 52 weeks ÷ 12 months ≈ 173.3. Why 168 in Commercio? It is a conventional value fixed by that CCNL. Why 26? A month has about 26 working days on a 6-day week. You do not need to justify divisors; you need to use the one the CCNL says.</p>
+
+  <h2>RAL</h2>
+  <div class="ledger">RAL = monthly gross × number of monthly payments (+ fixed yearly items)
+
+Commercio IV:      1,818.75 × 14 = 25,462.50
+Metalmeccanico C3: 2,211.43 × 13 = 28,748.59  (+ elemento perequativo if due)</div>
+  <p>RAL does not include overtime, variable bonuses or the employer's costs. The employer's total cost (<span class="it">costo aziendale</span>) is about RAL × 1.40 (contributions, TFR, INAIL).</p>
+
+  <h2>Mid-month hire or exit</h2>
+  <p>Most software pays a monthly worker by <span class="it">giorni lavorati</span> with the 26 divisor (Commercio) or by hours worked. Example: Commercio IV hired on Wednesday 18 November 2026, works 11 days (Mon–Sat) to 30 November:</p>
+  <div class="ledger">1,818.75 / 26 × 11 = 769.47</div>
+  <div class="callout warn"><p><b>Common mistake:</b> using calendar days (/30) for a CCNL that says /26, or the other way round. The result differs by a few euros, and clients notice.</p></div>
+</section>
+
+<!-- ============ MODULE 4 ============ -->
+<section class="view module" id="v-m4" data-mod="m4">
+  <span class="chip">Module 4 · 35 min</span>
+  <h1 style="margin-top:8px">INPS and INAIL contributions</h1>
+  <p class="lede">Contributions are paid on the imponibile previdenziale. The worker pays about 9–10%, the employer about 30%. INAIL is paid only by the employer.</p>
+
+  <h2>The worker's share</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Item</th><th>Rate</th><th>Notes</th></tr>
+    <tr><td>IVS (pension)</td><td class="n">9.19%</td><td>Standard rate for most private-sector workers</td></tr>
+    <tr><td>CIGS share</td><td class="n">+0.30%</td><td>Where the company pays CIGS (for example industry with more than 15 employees). Total 9.49%</td></tr>
+    <tr><td>Extra 1%</td><td class="n">+1.00%</td><td>Only on pay above <b>€56,224</b> a year in 2026 (€4,685 a month)</td></tr>
+  </table></div>
+
+  <h2>Limits you should know (2026)</h2>
+  <ul>
+    <li><b>Minimale</b>: €58.13 a day. Contributions are never calculated on less than this, even if pay is lower (part-time uses an hourly minimum).</li>
+    <li><b>Massimale</b>: €122,295 a year, only for workers with no contributions before 1996. Above this, no pension contributions.</li>
+  </ul>
+
+  <h2>The employer's share</h2>
+  <p>About 28–32% depending on sector (industry or commerce), company size and type of contract. It includes pension, unemployment (NASpI), sickness and maternity funds, CIG/FIS, and the 0.30% for training funds. The software calculates it from the INPS classification (<span class="it">inquadramento aziendale</span>, CSC code). Fixed-term contracts pay an extra 1.4% (<span class="it">contributo addizionale NASpI</span>).</p>
+
+  <h2>What is not in the INPS base</h2>
+  <p>Almost every payment is subject to contributions. Main exceptions: <span class="it">buoni pasto</span> within the limits, fringe benefits within €1,000/€2,000, travel allowances within limits, documented expense refunds, TFR, and company welfare covered by Art. 51 TUIR. Also the 2026 <span class="it">premio di risultato</span> converted into welfare.</p>
+
+  <h2>Worked example</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> IV, normal month</h4>
+      <div class="ledger">Imponibile previdenziale   1,818.75
+INPS worker 9.19%            167.14
+Imponibile fiscale         1,651.61</div></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> C3, company &gt; 15 staff</h4>
+      <div class="ledger">Imponibile previdenziale   2,211.43
+INPS worker 9.49%            209.86
+Imponibile fiscale         2,001.57</div></div>
+  </div>
+
+  <h2>INAIL</h2>
+  <p>INAIL premiums depend on the risk of the job (<span class="it">tasso di tariffa</span>, from about 0.5% for offices to much more for factories). They are paid once a year with the <span class="it">autoliquidazione</span> (by <b>16 February</b>), based on the previous year's pay. The worker pays nothing.</p>
+
+  <h2>Benefits the employer advances</h2>
+  <p>For sick pay, maternity, paternity, parental leave and Legge 104 leave, the employer usually pays the INPS amount in the payslip and then recovers it in the UniEmens (<span class="it">a conguaglio</span>). In the payslip you will see two lines: the INPS indemnity (recovered) and the employer's top-up (<span class="it">integrazione</span>, a real cost).</p>
+  <div class="callout"><p><b>At work:</b> an error in the UniEmens on these advanced benefits means the employer cannot recover the money. Always check that each INPS event (malattia, maternità) has the right code and dates.</p></div>
+</section>
+
+<!-- ============ MODULE 5 ============ -->
+<section class="view module" id="v-m5" data-mod="m5">
+  <span class="chip">Module 5 · 50 min</span>
+  <h1 style="margin-top:8px">IRPEF and net pay</h1>
+  <p class="lede">The employer withholds income tax every month as an advance, then corrects it in December with the conguaglio. Here are the 2026 rules.</p>
+
+  <h2>Step 1: IRPEF lorda with the 2026 brackets</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Yearly taxable income</th><th class="n">Rate</th></tr>
+    <tr><td>up to €28,000</td><td class="n">23%</td></tr>
+    <tr><td>€28,000 to €50,000 <span class="chip new">new 2026, was 35%</span></td><td class="n">33%</td></tr>
+    <tr><td>over €50,000</td><td class="n">43%</td></tr>
+  </table></div>
+  <p>Each rate applies only to the part of income inside its bracket. In a monthly payslip the software uses monthly brackets (€28,000 ÷ 12 = €2,333.33).</p>
+
+  <h2>Step 2: subtract the detrazioni</h2>
+  <p><b>Detrazione per lavoro dipendente</b> (Art. 13 TUIR), based on yearly reddito complessivo (R):</p>
+  <div class="ledger">R ≤ 15,000            1,955
+15,000 &lt; R ≤ 28,000   1,910 + 1,190 × (28,000 − R) / 13,000
+28,000 &lt; R ≤ 50,000   1,910 × (50,000 − R) / 22,000
+R &gt; 50,000            0
++ €65 if 25,000 &lt; R ≤ 35,000
+(the amount is proportional to the days worked in the year)</div>
+  <p>Other detrazioni: for a spouse and for dependants. For children under 21 the <span class="it">Assegno Unico</span> (paid by INPS, not in payroll) replaced the old child detrazioni and family allowance.</p>
+
+  <h2>Step 3: the cuneo fiscale measures (structural from 2025)</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Income from employment</th><th>What the worker gets</th><th>How it appears</th></tr>
+    <tr><td>up to €8,500</td><td>7.1% of income</td><td rowspan="3">A <b>tax-free sum</b> added to pay (<span class="it">somma che non concorre al reddito</span>). Not taxed, no contributions.</td></tr>
+    <tr><td>€8,500 to €15,000</td><td>5.3% of income</td></tr>
+    <tr><td>€15,000 to €20,000</td><td>4.8% of income</td></tr>
+    <tr><td>€20,000 to €32,000</td><td>€1,000 a year</td><td rowspan="2">An <b>extra detrazione</b> (<span class="it">ulteriore detrazione</span>) that reduces IRPEF</td></tr>
+    <tr><td>€32,000 to €40,000</td><td>1,000 × (40,000 − R) / 8,000</td></tr>
+  </table></div>
+  <p>Plus the <b>trattamento integrativo</b> (old "bonus Renzi"): up to €1,200 a year (€100 a month) if income is up to €15,000 and there is enough tax to cover the detrazioni; between €15,000 and €28,000 only in special cases.</p>
+
+  <h2>Step 4: addizionali</h2>
+  <p>Regional and municipal surcharges on the same taxable income. In Lombardy the regional rate goes from 1.23% to 1.73% by bracket. In Milan the municipal rate is 0.8%, with an exemption for income up to €23,000. In payroll they are deducted <b>in the year after</b>: the balance in 11 instalments (January–November) and, for the municipal one, a 30% advance (<span class="it">acconto</span>) in 9 instalments (March–November) of the current year.</p>
+
+  <h2>Worked example: yearly view (2026, resident in Milan)</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> IV, full year</h4>
+      <div class="ledger">RAL (1,818.75 × 14)       25,462.50
+INPS 9.19%                 −2,340.00
+Imponibile fiscale         23,122.50
+IRPEF lorda 23%             5,318.17
+Detrazione art.13          −2,356.48
+Ulteriore detrazione       −1,000.00
+IRPEF netta                 1,961.69
+Add. regionale Lombardia      312.84
+Add. comunale Milano 0.8%     184.98
+NET YEARLY ≈              20,662.99</div></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> C3, full year</h4>
+      <div class="ledger">RAL (2,211.43 × 13)       28,748.59
+INPS 9.49%                 −2,728.24
+Imponibile fiscale         26,020.35
+IRPEF lorda 23%             5,984.68
+Detrazione art.13 (+65)    −2,156.21
+Ulteriore detrazione       −1,000.00
+IRPEF netta                 2,828.47
+Add. regionale Lombardia      358.62
+Add. comunale Milano 0.8%     208.16
+NET YEARLY ≈              22,625.10</div></div>
+  </div>
+  <p class="note">Simplified: no family detrazioni, no other income, same income in the previous year for the addizionali. The Practice lab repeats this calculation for any RAL.</p>
+
+  <h2>Worked example: one ordinary month (Commercio IV)</h2>
+  <div class="ledger">Gross                                1,818.75
+INPS 9.19%                            −167.14
+Imponibile fiscale                    1,651.61
+IRPEF lorda 23%                         379.87
+Detrazione art.13 (2,356.48 / 12)      −196.37
+Ulteriore detrazione (1,000 / 12)       −83.33
+IRPEF netta                            −100.16
+Add. regionale (312.84 / 11)            −28.44
+Add. comunale saldo (70% / 11)          −11.77
+Add. comunale acconto (30% / 9)          −6.17
+NET IN PAYSLIP ≈                      1,505.07</div>
+  <p>In the 13th and 14th month payslips the software normally gives no detrazioni (they are linked to days worked, already counted in the 12 months), so the tax on those months is higher.</p>
+
+  <h2>The conguaglio di fine anno</h2>
+  <p>In December (or by the end of February at the latest) the employer recalculates the whole year: true yearly income, true detrazioni, cuneo and trattamento integrativo. If too little tax was withheld, the difference is deducted (in instalments if large); if too much, it is refunded. The result goes into the CU.</p>
+  <div class="callout warn"><p><b>Watch out for the cuneo:</b> the tax-free sum and the ulteriore detrazione are based on the <em>expected</em> yearly income. If a worker has a second job or a bonus at year end, the employer may have to take the benefit back in the conguaglio. Workers can ask the employer not to apply it.</p></div>
+</section>
+
+<!-- ============ MODULE 6 ============ -->
+<section class="view module" id="v-m6" data-mod="m6">
+  <span class="chip">Module 6 · 40 min</span>
+  <h1 style="margin-top:8px">Holidays, ROL, ex festività and public holidays</h1>
+  <p class="lede">Paid time off comes in four kinds. They accrue monthly (<span class="it">maturazione per ratei</span>) and are shown as balances at the bottom of the payslip.</p>
+
+  <h2>The four kinds</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Kind</th><th>Source</th><th>Can it be paid instead of taken?</th></tr>
+    <tr><td><b>Ferie</b> (holidays)</td><td>Law: minimum 4 weeks a year. CCNL can give more</td><td>No, the legal 4 weeks can be paid only when employment ends</td></tr>
+    <tr><td><b>ROL</b> (<span class="it">riduzione orario di lavoro</span>)</td><td>CCNL only</td><td>Yes, if not used by the CCNL deadline</td></tr>
+    <tr><td><b>Ex festività</b></td><td>Law 54/1977 abolished 4 religious/civil holidays; they became 32 hours of leave</td><td>Yes, if not used</td></tr>
+    <tr><td><b>Festività</b> (public holidays)</td><td>Law</td><td>Paid even if not worked; if one falls on a Sunday the worker gets an extra day's pay</td></tr>
+  </table></div>
+
+  <h2>CCNL comparison</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span></h4>
+      <ul>
+        <li><b>Ferie:</b> 26 working days a year, counted on a 6-day week (Mon–Sat), whatever the real schedule. Monthly accrual 26 ÷ 12 = 2.1667 days.</li>
+        <li><b>ROL:</b> 56 hours (companies up to 15 staff) or 72 hours (more than 15).</li>
+        <li><b>Ex festività:</b> 32 hours.</li>
+        <li><b>New hires:</b> ROL builds up gradually (none in the first 2 years, 50% in years 3–4, full from year 5). Ex festività are always full.</li>
+        <li>Unused ROL and ex festività are paid out (by 30 June of the next year).</li>
+      </ul></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span></h4>
+      <ul>
+        <li><b>Ferie:</b> 4 weeks (160 hours on a 40-hour week). Over 10 years of service: +1 day. Over 18 years: 5 weeks.</li>
+        <li><b>PAR</b> (<span class="it">permessi annui retribuiti</span>): 104 hours = 72 hours ROL + 32 hours ex festività. Monthly accrual 104 ÷ 12 = 8.67 hours.</li>
+        <li>Ferie monthly accrual: 160 ÷ 12 = 13.33 hours.</li>
+      </ul></div>
+  </div>
+
+  <h2>Accrual rule</h2>
+  <p>A month counts if the worker was employed (or on a paid absence that counts, such as malattia or maternità obbligatoria) for <b>at least 15 days</b> in it. Unpaid leave and optional parental leave usually do not accrue ferie.</p>
+  <div class="ledger">Commercio, hired 10 March 2026, year-end balance:
+March counts (22 days ≥ 15) → 10 months (Mar–Dec)
+Ferie: 2.1667 × 10 = 21.67 days
+Ex festività: 32 / 12 × 10 = 26.67 hours</div>
+
+  <h2>Using ferie: the 18-month rule</h2>
+  <p>Of the 4 legal weeks, at least <b>2 weeks</b> must be taken in the year they accrue (consecutive if the worker asks), and the other 2 within <b>18 months</b> after the end of that year. If they are not taken by then, INPS contributions become due on their value anyway, even though the worker has not been paid.</p>
+
+  <h2>Pay at the end of employment</h2>
+  <div class="ledger">Commercio IV, 6 days of ferie left at exit:
+1,818.75 / 26 × 6 = 419.71  (indennità sostitutiva ferie, taxed and with INPS)</div>
+  <div class="callout"><p><b>At work:</b> many Zucchetti setups track ferie in hours, not days. For Commercio 26 days on a 40-hour week are often converted as 26 × 6.67 = 173.33 hours. Ask your studio which convention each client uses before you correct a balance.</p></div>
+</section>
+
+<!-- ============ MODULE 7 ============ -->
+<section class="view module" id="v-m7" data-mod="m7">
+  <span class="chip">Module 7 · 60 min</span>
+  <h1 style="margin-top:8px">Sick leave (malattia) and accidents at work (infortunio)</h1>
+  <p class="lede">Sick pay is two layers: what INPS pays by law, and what the CCNL makes the employer add. The CCNL also sets the comporto, the maximum sick time before the job can be lost.</p>
+
+  <h2>Layer 1: the law (INPS)</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Days of illness</th><th>INPS pays</th></tr>
+    <tr><td>Days 1–3 (<span class="it">carenza</span>)</td><td>Nothing. The CCNL decides if the employer pays.</td></tr>
+    <tr><td>Days 4–20</td><td>50% of the RMGG</td></tr>
+    <tr><td>Days 21–180</td><td>66.66% of the RMGG</td></tr>
+    <tr><td>After 180 days in the calendar year</td><td>Nothing</td></tr>
+  </table></div>
+  <p><b>RMGG</b> (<span class="it">retribuzione media globale giornaliera</span>) for a monthly worker = pay of the month before the illness ÷ 30, plus the daily share of 13th/14th month. INPS pays calendar days, Sundays included.</p>
+
+  <h2>Who gets INPS sick pay?</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio / terziario</span></h4><p><b>Operai, impiegati and quadri</b> all receive INPS sick pay. The employer advances it and recovers it.</p></div>
+    <div class="card"><h4><span class="chip tag-m">Industria (Metalmeccanico)</span></h4><p>Only <b>operai</b> receive INPS sick pay. <b>Impiegati and quadri in industry get nothing from INPS</b>: the employer pays the whole sick pay set by the CCNL.</p></div>
+  </div>
+
+  <h2>Layer 2: the CCNL top-up and the comporto</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span></h4>
+      <ul>
+        <li><b>Days 1–3:</b> paid 100% by the employer for the first 2 sick events in the calendar year; 66% for the 3rd event; 50% for the 4th; nothing from the 5th (exceptions, for example hospital stays).</li>
+        <li><b>Days 4–20:</b> employer tops up INPS to <b>75%</b>.</li>
+        <li><b>Day 21 on:</b> employer tops up to <b>100%</b>.</li>
+        <li>The target is the net daily pay the worker would have received.</li>
+        <li><b>Comporto:</b> 180 days in the calendar year.</li>
+        <li>Apprentices: no employer top-up after the carenza.</li>
+      </ul></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico industria</span></h4>
+      <ul>
+        <li><b>Carenza:</b> paid 100% by the employer.</li>
+        <li><b>Full pay</b> for the first 122 / 153 / 214 days, then <b>80%</b> for the rest of the comporto (by seniority: up to 3 years / 3–6 years / over 6 years).</li>
+        <li><b>Comporto:</b> 183 / 274 / 365 days, counting all absences in the last 3 years (<span class="it">triennio mobile</span>). Longer comporto for very serious illness.</li>
+        <li><b>Short absences</b> (up to 5 days) repeated in the year: from the 4th, pay drops to 66%, from the 5th to 50% (exceptions for hospital stays).</li>
+        <li>For operai the employer pays the difference between INPS and the target; for impiegati the employer pays all of it.</li>
+      </ul></div>
+  </div>
+
+  <h2>Worked example: 10 days of illness</h2>
+  <p>Monthly gross the month before: Commercio IV €1,818.75. First sick event of the year. Simplified on gross amounts.</p>
+  <div class="ledger">RMGG = 1,818.75 / 30 + (1,818.75 × 2 / 12) / 30  = 60.63 + 10.10 = 70.73
+Days 1–3   INPS 0          employer 100% (1st event)
+Days 4–10  INPS 50% × 70.73 × 7 days = 247.55 (advanced, then recovered)
+           employer top-up up to 75% of net daily pay
+Comporto used: 10 of 180 days</div>
+  <p>Same 10 days for a <span class="chip tag-m">Metalmeccanico C3</span>: if <b>impiegato</b>, the payslip shows normal pay with an absence code, all paid by the employer, and no INPS line. If <b>operaio</b>, the payslip shows the INPS indemnity from day 4 plus an employer top-up to 100%.</p>
+
+  <h2>Practical rules</h2>
+  <ul>
+    <li>The doctor sends the certificate online to INPS; the worker gives the employer the protocol number (PUC).</li>
+    <li><b>Fasce di reperibilità</b> (home for checks): 10:00–12:00 and 17:00–19:00, every day including weekends and holidays.</li>
+    <li>Illness during ferie interrupts the holiday if certified.</li>
+    <li>A worker cannot be dismissed for illness before the comporto is over (except for other just causes).</li>
+  </ul>
+
+  <h2>Infortunio (accident at work)</h2>
+  <div class="ledger">Day of the accident   100% paid by the employer
+Days 1–3 after        60% paid by the employer (by law); many CCNL top up more
+Day 4 to day 90       INAIL 60% of daily pay
+Day 91 onwards        INAIL 75%
++ CCNL top-up (check the contract table)</div>
+  <p>The employer must report the accident to INAIL online within 2 days of receiving the medical certificate (if the absence is more than 3 days). Infortunio days do not count in the sick comporto in most CCNL.</p>
+</section>
+
+<!-- ============ MODULE 8 ============ -->
+<section class="view module" id="v-m8" data-mod="m8">
+  <span class="chip">Module 8 · 55 min</span>
+  <h1 style="margin-top:8px">Maternity, paternity, parental leave and Legge 104</h1>
+  <p class="lede">The main law is D.Lgs. 151/2001 (<span class="it">Testo Unico maternità e paternità</span>). INPS pays; the employer advances and often tops up.</p>
+
+  <h2>Congedo di maternità (compulsory maternity leave)</h2>
+  <ul>
+    <li><b>5 months</b>: normally 2 months before the expected birth and 3 after. Other options with a doctor's approval: 1 + 4, or all 5 after birth.</li>
+    <li><b>Interdizione anticipata</b>: earlier leave for a risky pregnancy (ASL) or a risky job (Ispettorato).</li>
+    <li><b>INPS pays 80% of the RMGG</b>, including the share of 13th/14th month.</li>
+    <li><b>Both Commercio and Metalmeccanico</b> make the employer top up to <b>100%</b> during the compulsory period.</li>
+    <li>These months count fully for seniority, ferie, 13th/14th and TFR.</li>
+    <li>The worker cannot be dismissed from the start of pregnancy until the child is 1 year old (with few exceptions).</li>
+  </ul>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> IV</h4><div class="ledger">RMGG = (1,818.75 + 1,818.75 × 2/12) / 30 = 70.73
+INPS 80% per day = 56.58
+For a 30-day month ≈ 1,697.50 INPS
++ employer top-up to 100%</div></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> C3</h4><div class="ledger">RMGG = (2,211.43 + 2,211.43 / 12) / 30 = 79.86
+INPS 80% per day = 63.89
+For a 30-day month ≈ 1,916.57 INPS
++ employer top-up to 100%</div></div>
+  </div>
+
+  <h2>Congedo di paternità obbligatorio</h2>
+  <p><b>10 working days</b> (20 for twins or more), paid <b>100%</b> by INPS, to use between 2 months before and 5 months after the birth. The father can use them even when the mother is on maternity leave.</p>
+
+  <h2>Congedo parentale (optional parental leave)</h2>
+  <ul>
+    <li>Each parent up to 6 months; together up to 10 months (11 if the father takes at least 3).</li>
+    <li><span class="chip new">2026</span> Can be used <b>until the child is 14</b> (before: 12).</li>
+    <li>INPS pays <b>30%</b> for up to 9 months in total for the couple.</li>
+    <li><b>Up to 3 months at 80%</b> if used before the child is 6 (conditions on when maternity/paternity leave ended).</li>
+    <li>Can be taken by days or by hours. It does <b>not</b> accrue ferie or 13th/14th month.</li>
+  </ul>
+
+  <h2>Other family leave</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Leave</th><th>Rule</th><th>Pay</th></tr>
+    <tr><td><span class="it">Riposi giornalieri</span> (breastfeeding / "allattamento")</td><td>2 hours a day (1 if the working day is under 6 hours) during the child's first year</td><td>100%, INPS</td></tr>
+    <tr><td><span class="it">Malattia del figlio</span></td><td>Unlimited until 3 years; from 3 to 14 years, 10 days a year per parent (from 2026)</td><td>Unpaid by law (some CCNL pay a few days)</td></tr>
+    <tr><td>Legge 104/1992 permits</td><td>3 days a month (can be split into hours) to assist a family member with serious disability, or for the worker's own disability (also 2 hours a day)</td><td>100%, INPS</td></tr>
+    <tr><td><span class="it">Congedo straordinario</span> (Art. 42 c.5)</td><td>Up to 2 years in the working life to care for a family member with serious disability</td><td>INPS, up to a yearly cap</td></tr>
+  </table></div>
+  <div class="callout"><p><b>At work:</b> each of these events has its own UniEmens code and its own INPS application. Ask the worker for the INPS application number (<span class="it">numero di protocollo della domanda</span>) before you pay an indemnity you will need to recover.</p></div>
+</section>
+
+<!-- ============ MODULE 9 ============ -->
+<section class="view module" id="v-m9" data-mod="m9">
+  <span class="chip">Module 9 · 30 min</span>
+  <h1 style="margin-top:8px">13th and 14th month (mensilità aggiuntive)</h1>
+  <p class="lede">Extra monthly payments accrue month by month. If someone works part of the period, they get only the months worked (<span class="it">ratei</span>).</p>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span></h4><ul><li><b>13th</b> (<span class="it">tredicesima</span>): accrues January–December, paid in December.</li><li><b>14th</b> (<span class="it">quattordicesima</span>): accrues <b>July–June</b>, paid in July.</li><li>Both are one full monthly pay (minimum + scatti + superminimo).</li></ul></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span></h4><ul><li><b>13th only</b>, accrues January–December, paid in December (by the Christmas holidays).</li><li>No 14th. Instead: elemento perequativo (€485 in June, only for workers without a company bonus), and welfare credits set by the CCNL.</li></ul></div>
+  </div>
+  <h2>Which months count?</h2>
+  <ul>
+    <li>A month counts if worked (or covered by a counted absence) for <b>at least 15 days</b>.</li>
+    <li>Counted: ferie, festività, malattia and infortunio (within the comporto), maternità obbligatoria, paternità obbligatoria.</li>
+    <li>Not counted: congedo parentale, unpaid leave (<span class="it">aspettativa</span>), unjustified absence, strikes.</li>
+    <li>During maternity the INPS indemnity already includes the 13th/14th share, so the employer pays only the difference (rules vary by CCNL).</li>
+  </ul>
+  <h2>Worked example</h2>
+  <div class="ledger">Commercio IV, hired 10 March 2026, in service on 31 December:
+13th 2026: March–December = 10 months → 1,818.75 × 10/12 = 1,515.63
+14th paid July 2026 (period July 2025–June 2026): March–June = 4 months
+     → 1,818.75 × 4/12 = 606.25
+     (simplified: the July 2026 payment used the table in force then)
+
+Metalmeccanico C3, leaves on 20 August 2026:
+13th: January–August = 8 months (August: 20 days ≥ 15) → 2,211.43 × 8/12 = 1,474.29
+paid in the final payslip</div>
+  <p>Tax: the 13th/14th is taxed with the ordinary brackets but normally without detrazioni (see Module 5). Contributions are due as on normal pay.</p>
+</section>
+
+<!-- ============ MODULE 10 ============ -->
+<section class="view module" id="v-m10" data-mod="m10">
+  <span class="chip">Module 10 · 45 min</span>
+  <h1 style="margin-top:8px">Overtime, night and holiday work, and the 2026 tax breaks</h1>
+  <p class="lede">Normal hours are 40 a week. Work beyond that is <span class="it">straordinario</span>, paid with a maggiorazione. For part-time workers, hours beyond their contract but within 40 are <span class="it">lavoro supplementare</span>.</p>
+
+  <h2>Limits by law</h2>
+  <ul>
+    <li>Average maximum 48 hours a week (including overtime) over a 4-month period.</li>
+    <li>11 consecutive hours of rest every 24 hours; 24 hours of rest every 7 days.</li>
+    <li>CCNL sets a yearly overtime cap (Commercio: 250 hours).</li>
+  </ul>
+
+  <h2>Maggiorazioni</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span> overtime</h4>
+      <div class="tablewrap"><table><tr><th>Type</th><th class="n">+%</th></tr>
+      <tr><td>Weekday, 41st–48th hour</td><td class="n">15%</td></tr>
+      <tr><td>Weekday, beyond 48th hour</td><td class="n">20%</td></tr>
+      <tr><td>Sunday or holiday</td><td class="n">30%</td></tr>
+      <tr><td>Night, not in shifts (22–6)</td><td class="n">50%</td></tr>
+      <tr><td>Normal night work (not overtime)</td><td class="n">15%</td></tr></table></div>
+      <p class="note">On the hourly rate (÷168). Not cumulative.</p></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span> overtime</h4>
+      <p>Different tables for day workers and shift workers. Typical values: <b>25%</b> for the first 2 extra hours a day, <b>30%</b> after; night and holiday overtime about <b>50–65%</b>. Overtime limit: 2 hours a day / 8 a week as a rule. Extra hours can go into the <span class="it">banca ore</span> (time off instead of pay).</p>
+      <p class="note">Always read the CCNL table: the percentage depends on day, time and shift pattern.</p></div>
+  </div>
+
+  <h2>Worked example</h2>
+  <div class="ledger">Commercio IV, week with 45 hours (5 overtime hours on weekdays):
+hourly = 1,818.75 / 168 = 10.8259
+5 h × 10.8259 × 1.15 = 62.25
+
+Metalmeccanico C3, 3 extra hours on one weekday:
+hourly = 2,211.43 / 173 = 12.7828
+2 h × 12.7828 × 1.25 = 31.96
+1 h × 12.7828 × 1.30 = 16.62  → total 48.58</div>
+
+  <h2>2026 tax breaks you will apply in payroll</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Measure</th><th>Who</th><th>Tax</th></tr>
+    <tr><td>Maggiorazioni and allowances for <b>night, holiday, weekly rest-day and shift work</b> paid in 2026</td><td>Private-sector workers with 2025 employment income ≤ €40,000</td><td><b>15%</b> flat tax (instead of IRPEF and addizionali), up to €1,500 a year. Only the "extra" part, not the base hour.</td></tr>
+    <tr><td><b>Pay increases from CCNL renewals</b> signed 2024–2026, paid in 2026</td><td>2025 employment income ≤ €33,000</td><td><b>5%</b> flat tax on the increase</td></tr>
+    <tr><td><b>Premio di risultato</b> (company productivity bonus) 2026–2027</td><td>Previous-year income ≤ €80,000, bonus linked to measurable targets in a company agreement</td><td><b>1%</b> flat tax, up to €5,000 a year; 0% if converted into welfare</td></tr>
+  </table></div>
+  <p class="note">Contributions are still due on these amounts (except welfare). The worker can refuse the flat tax in writing.</p>
+  <div class="callout warn"><p><b>Tricky case:</b> for "straordinario notturno" the 15% tax applies only to the night part of the maggiorazione, not to the overtime part. Example from Metalmeccanico: night overtime +50%, ordinary night +30% → about 30 points are eligible, 20 are taxed normally.</p></div>
+</section>
+
+<!-- ============ MODULE 11 ============ -->
+<section class="view module" id="v-m11" data-mod="m11">
+  <span class="chip">Module 11 · 50 min</span>
+  <h1 style="margin-top:8px">TFR (trattamento di fine rapporto)</h1>
+  <p class="lede">TFR is deferred pay: every year the employer sets aside about one month of pay, revalues it, and pays it when employment ends (or sends it to a pension fund).</p>
+
+  <h2>Yearly accrual (Art. 2120 Codice Civile)</h2>
+  <div class="ledger">Quota TFR = retribuzione utile of the year / 13.5
+minus the 0.50% contribution (on the retribuzione utile) that the employer keeps
+to offset the 0.50% it pays to INPS (L. 297/1982)
+
+Commercio IV:      25,462.50 / 13.5 = 1,886.11 − 127.31 = 1,758.80
+Metalmeccanico C3: 28,748.59 / 13.5 = 2,129.53 − 143.74 = 1,985.78</div>
+  <p><b>Retribuzione utile</b> = all pay items that are not occasional, unless the CCNL excludes them. During malattia, infortunio, maternità obbligatoria and CIG, TFR is calculated on the pay the worker would have earned.</p>
+
+  <h2>Yearly revaluation (rivalutazione)</h2>
+  <div class="ledger">Rate = 1.5% fixed + 75% of the ISTAT FOI inflation (December to December)
+Applied on 31 December to the TFR accrued up to the previous 31 December
+(not on the quota of the current year).
+Tax: 17% imposta sostitutiva on the revaluation, withheld by the employer.
+
+Example, worker leaving between 15 Oct and 14 Nov 2026 (September 2026 coefficient 4.285617%):
+TFR at 31.12.2025   10,000.00
+Revaluation          428.56
+Imposta 17%          −72.86</div>
+
+  <h2>Where the TFR goes</h2>
+  <ul>
+    <li><b>Stays in the company</b> (companies with fewer than 50 employees).</li>
+    <li><b>Fondo di Tesoreria INPS</b>: in companies with 50 or more employees, TFR not sent to a pension fund is paid monthly to INPS, which pays it back at the end through the employer.</li>
+    <li><b>Pension fund</b> (<span class="it">previdenza complementare</span>): the CCNL fund is Fon.Te for Commercio and Cometa for Metalmeccanico. The worker, the employer and the TFR all contribute.</li>
+  </ul>
+  <div class="callout"><p><span class="chip new">From 1 July 2026</span> Workers hired for the first time in the private sector are <b>automatically enrolled</b> in the CCNL pension fund. They have <b>60 days</b> to refuse or choose another fund. This replaced the old "silenzio-assenso" rule. As a payroll specialist you must give the information at hiring and track the 60-day deadline.</p></div>
+
+  <h2>Anticipo TFR (advance)</h2>
+  <p>After 8 years with the employer, a worker can ask for up to 70% of the accrued TFR, once, for medical expenses, buying a first home, or parental/training leave. The employer must accept a limited number of requests each year (10% of eligible workers, max 4% of all staff).</p>
+
+  <h2>Tax at the end</h2>
+  <p>TFR paid at exit is taxed separately (<span class="it">tassazione separata</span>) at an average rate based on the worker's income, not added to the year's IRPEF. The Agenzia delle Entrate may recalculate it later. No INPS contributions on TFR.</p>
+</section>
+
+<!-- ============ MODULE 12 ============ -->
+<section class="view module" id="v-m12" data-mod="m12">
+  <span class="chip">Module 12 · 50 min</span>
+  <h1 style="margin-top:8px">Hiring, contracts and leaving</h1>
+  <p class="lede">Payroll starts before the first payslip (the hiring communication) and ends after the last (final settlement and CU).</p>
+
+  <h2>Hiring</h2>
+  <ul>
+    <li><b>UniLav</b> (<span class="it">comunicazione obbligatoria</span>): sent online <b>by the day before</b> the first working day.</li>
+    <li>Written contract with the information required by the Decreto Trasparenza (D.Lgs. 104/2022): CCNL, level, pay, hours, trial period, notice, holidays.</li>
+    <li>Enter the worker in the LUL; collect tax details (detrazioni requests, codice fiscale, IBAN) and pension fund choice.</li>
+    <li><b>Periodo di prova</b>: length set by the CCNL by level. During the trial either side can leave without notice.</li>
+  </ul>
+
+  <h2>Contract types you will see</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Type</th><th>Payroll points</th></tr>
+    <tr><td><b>Tempo indeterminato</b> (open-ended)</td><td>The standard case</td></tr>
+    <tr><td><b>Tempo determinato</b> (fixed-term)</td><td>Up to 12 months free; up to 24 with a reason (<span class="it">causale</span>) from the CCNL or law; max 4 extensions. Extra 1.4% NASpI contribution (higher for each renewal)</td></tr>
+    <tr><td><b>Part-time</b></td><td>Pay, holidays and accruals are proportional to hours. Extra hours are <span class="it">supplementare</span> (CCNL maggiorazione)</td></tr>
+    <tr><td><b>Apprendistato</b> (apprenticeship)</td><td>Lower level than the final job (sotto-inquadramento) or a % of pay; much lower employer contributions; training plan</td></tr>
+    <tr><td><b>Somministrazione</b> (agency work)</td><td>The agency is the employer and runs the payroll</td></tr>
+  </table></div>
+
+  <h2>Leaving: ways the job ends</h2>
+  <ul>
+    <li><b>Dimissioni</b> (resignation): only valid if done online on the Ministry portal (<span class="it">dimissioni telematiche</span>). Since 2025, an unjustified absence longer than the CCNL limit (or 15 days) can be treated as resignation (<span class="it">dimissioni per fatti concludenti</span>).</li>
+    <li><b>Licenziamento</b> (dismissal): for just cause, for justified reason (subjective or objective). Dismissal gives access to NASpI, and the employer pays the <span class="it">ticket di licenziamento</span> to INPS.</li>
+    <li><b>Risoluzione consensuale</b>: agreed ending, usually signed in a protected venue.</li>
+    <li>End of a fixed-term contract.</li>
+  </ul>
+
+  <h2>Notice (preavviso)</h2>
+  <p>Days of notice depend on CCNL, level and seniority. If notice is not worked, the side that does not give it pays the <span class="it">indennità sostitutiva del preavviso</span> (with INPS and TFR effects).</p>
+  <div class="tablewrap"><table>
+    <tr><th><span class="chip tag-c">Commercio</span> levels</th><th>Dismissal (≤5y / 5–10y / &gt;10y)</th><th>Resignation (≤5y / 5–10y / &gt;10y)</th></tr>
+    <tr><td>Quadro, I</td><td class="n">60 / 90 / 120</td><td class="n">45 / 60 / 90</td></tr>
+    <tr><td>II, III</td><td class="n">30 / 45 / 60</td><td class="n">20 / 30 / 45</td></tr>
+    <tr><td>IV, V</td><td class="n">20 / 30 / 45</td><td class="n">15 / 20 / 30</td></tr>
+    <tr><td>VI, VII</td><td class="n">15 / 20 / 20</td><td class="n">10 / 15 / 15</td></tr>
+  </table></div>
+  <p class="note">Calendar days; in Commercio notice starts on the 1st or the 16th of the month. Metalmeccanico has its own table by level and seniority.</p>
+
+  <h2>The final payslip (<span class="it">competenze di fine rapporto</span>)</h2>
+  <div class="ledger">Pay for days worked in the last month
++ unused ferie, ROL, ex festività (indennità sostitutive)
++ ratei of 13th (and 14th in Commercio)
++ indennità sostitutiva del preavviso (if due)
++ TFR (with revaluation, separate taxation)
+− fiscal conguaglio of the year
+Then: UniLav for the end of employment within 5 days, CU to the worker.</div>
+</section>
+
+<!-- ============ MODULE 13 ============ -->
+<section class="view module" id="v-m13" data-mod="m13">
+  <span class="chip">Module 13 · 30 min</span>
+  <h1 style="margin-top:8px">Deadlines and documents (adempimenti)</h1>
+  <p class="lede">Most payroll stress comes from the calendar. Learn the fixed dates once.</p>
+  <h2>Every month</h2>
+  <div class="tablewrap"><table>
+    <tr><th>When</th><th>What</th></tr>
+    <tr><td>By the 16th</td><td><b>F24</b>: IRPEF and addizionali withheld, INPS contributions (worker + employer) for the previous month</td></tr>
+    <tr><td>By the end of the month</td><td><b>UniEmens</b> for the previous month (pay, contributions, events like malattia and maternità, recovered amounts)</td></tr>
+    <tr><td>By the end of the month</td><td><b>LUL</b> (Libro Unico del Lavoro) entries for the previous month: presenze and pay</td></tr>
+    <tr><td>Any day before a hire / within 5 days of a change or exit</td><td><b>UniLav</b></td></tr>
+  </table></div>
+  <h2>Every year</h2>
+  <div class="tablewrap"><table>
+    <tr><th>When</th><th>What</th></tr>
+    <tr><td>16 February</td><td><b>INAIL autoliquidazione</b>: balance for last year, advance for this year</td></tr>
+    <tr><td>16 March</td><td><b>CU</b> (Certificazione Unica) to workers and to the Agenzia delle Entrate</td></tr>
+    <tr><td>From July pay</td><td><b>730</b> results: refunds or extra tax in the payslip, as the employer receives them</td></tr>
+    <tr><td>31 October</td><td><b>770</b>: yearly return of the withholding agent</td></tr>
+    <tr><td>November</td><td>Last instalment of addizionali; second IRPEF advance from 730 if any</td></tr>
+    <tr><td>December (to end of Feb)</td><td><b>Conguaglio</b> fiscale and contributivo; 13th month</td></tr>
+  </table></div>
+  <h2>Health and pension funds by CCNL</h2>
+  <div class="cmp">
+    <div class="card"><h4><span class="chip tag-c">Commercio</span></h4><p>Health: <b>Fondo Est</b> (quadri: Qu.A.S.). Pension: <b>Fon.Te</b>. Bilateral body: Ente Bilaterale del Terziario.</p></div>
+    <div class="card"><h4><span class="chip tag-m">Metalmeccanico</span></h4><p>Health: <b>Metasalute</b>. Pension: <b>Cometa</b>. Welfare credits (flexible benefits) every year, set by the CCNL.</p></div>
+  </div>
+  <div class="callout"><p><b>At work:</b> health fund contributions paid by the employer are not taxed but are subject to a 10% solidarity contribution to INPS. You will see it in the payslip as a small employer item.</p></div>
+</section>
+
+<!-- ============ MODULE 14 ============ -->
+<section class="view module" id="v-m14" data-mod="m14">
+  <span class="chip">Module 14 · 35 min</span>
+  <h1 style="margin-top:8px">Benefits, welfare, meal vouchers and travel</h1>
+  <p class="lede">Many non-cash items are tax-free inside limits. Above the limit, the whole value is usually taxed, not only the excess.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Item</th><th>2026 limit</th><th>Notes</th></tr>
+    <tr><td><b>Fringe benefit</b> (goods, services, utility bills, rent, mortgage interest)</td><td>€1,000 a year; €2,000 with dependent children (2025–2027)</td><td>Go €1 over and the whole amount is taxed and has contributions. The worker must declare the children's codici fiscali</td></tr>
+    <tr><td><b>Buoni pasto</b> electronic</td><td>€10 a day <span class="chip new">new 2026</span></td><td>Paper vouchers: €4. Separate from the fringe benefit limit</td></tr>
+    <tr><td>Company car for private use</td><td>% of a conventional value by CO₂ emissions</td><td>Value is added to taxable pay and counts toward the fringe limit</td></tr>
+    <tr><td><b>Welfare</b> (Art. 51 TUIR): education, care, health, transport passes, pension</td><td>No euro limit if offered to categories of workers</td><td>Not taxed, no contributions</td></tr>
+    <tr><td><b>Trasferta</b> flat allowance</td><td>€46.48 a day in Italy, €77.47 abroad</td><td>Reduced limits if meals or lodging are refunded</td></tr>
+    <tr><td>Travel expense refunds (food, hotel, taxi)</td><td>Tax-free if documented</td><td>Since 2025 they must be paid with traceable means (card, transfer)</td></tr>
+  </table></div>
+  <h2>Worked example</h2>
+  <div class="ledger">Worker without children receives €600 of fuel cards and €450 of utility refunds.
+Total fringe = 1,050 &gt; 1,000 → all 1,050 is taxable and subject to INPS.
+With dependent children (limit 2,000): all 1,050 is tax-free.</div>
+</section>
+
+<!-- ============ MODULE 15 ============ -->
+<section class="view module" id="v-m15" data-mod="m15">
+  <span class="chip">Module 15 · 40 min</span>
+  <h1 style="margin-top:8px">How to read any CCNL: the 15-question checklist</h1>
+  <p class="lede">You do not need to memorise every CCNL. Every contract answers the same questions. When you get a new client, find these 15 answers and you can run their payroll.</p>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Question</th><th><span class="chip tag-c">Commercio</span> (Confcommercio)</th><th><span class="chip tag-m">Metalmeccanico</span> (Federmeccanica)</th></tr>
+    <tr><td>1</td><td>Which levels and minimum pay?</td><td>Q, I–VII; IV = €1,818.75 (Nov 2026)</td><td>A1–D1; C3 = €2,211.43 (Jun 2026)</td></tr>
+    <tr><td>2</td><td>How many monthly payments?</td><td>14</td><td>13 (+ elemento perequativo €485)</td></tr>
+    <tr><td>3</td><td>Divisors?</td><td>168 hourly, 26 daily</td><td>173 hourly</td></tr>
+    <tr><td>4</td><td>Seniority increases?</td><td>Every 3 years, max 10</td><td>Every 2 years, max 5</td></tr>
+    <tr><td>5</td><td>Weekly hours?</td><td>40</td><td>40</td></tr>
+    <tr><td>6</td><td>Holidays?</td><td>26 days (6-day week)</td><td>4 weeks; +1 day after 10y; 5 weeks after 18y</td></tr>
+    <tr><td>7</td><td>ROL / PAR?</td><td>56 h (≤15 staff) / 72 h + 32 h ex fest.</td><td>104 h PAR (72 ROL + 32 ex fest.)</td></tr>
+    <tr><td>8</td><td>Overtime %?</td><td>15 / 20 / 30 / 50</td><td>25 / 30, night and holiday 50–65</td></tr>
+    <tr><td>9</td><td>Sick pay top-up and carenza?</td><td>Carenza 100% for first 2 events; 75% days 4–20; 100% from day 21</td><td>100% for 122/153/214 days, then 80%; carenza paid</td></tr>
+    <tr><td>10</td><td>Comporto?</td><td>180 days in the calendar year</td><td>183/274/365 days in 3 years</td></tr>
+    <tr><td>11</td><td>Maternity top-up?</td><td>To 100% (compulsory leave)</td><td>To 100% (compulsory leave)</td></tr>
+    <tr><td>12</td><td>Trial and notice?</td><td>By level and seniority (see Module 12)</td><td>By level and seniority</td></tr>
+    <tr><td>13</td><td>Health and pension fund?</td><td>Fondo Est, Fon.Te</td><td>Metasalute, Cometa</td></tr>
+    <tr><td>14</td><td>Fixed-term and part-time rules?</td><td>CCNL causali and % limits</td><td>CCNL causali and % limits</td></tr>
+    <tr><td>15</td><td>When does it expire and what is the next increase?</td><td>Expires 31 Mar 2027; next step 1 Feb 2027</td><td>Valid to 30 Jun 2028; next step 1 Jun 2027</td></tr>
+  </table></div>
+  <h2>Where to look</h2>
+  <ul>
+    <li>The CCNL text itself (the "testo coordinato" or "testo unico"), plus every later agreement (<span class="it">accordo di rinnovo</span>, <span class="it">verbale</span>).</li>
+    <li>The CNEL archive gives each CCNL a code (Metalmeccanico industria: C011). INPS asks for this code in the UniEmens.</li>
+    <li>Your software's CCNL tables (Zucchetti updates them), but always check the effective date of a new table.</li>
+  </ul>
+  <div class="callout warn"><p><b>Pirate contracts:</b> some CCNL are signed by small, unrepresentative unions and pay less. For INPS, contributions are always due at least on the minimum of the CCNL signed by the most representative unions for that sector. If a client applies an unusual CCNL, raise it.</p></div>
+</section>
+
+<!-- ============ FLASHCARDS ============ -->
+<section class="view" id="v-cards">
+  <span class="chip">Flashcards</span>
+  <h1 style="margin-top:8px">Flashcards</h1>
+  <p class="lede">Click the card to flip it. Mark "I know it" to move it out of your review pile, or "Still learning" to see it again.</p>
+  <div class="toolbar">
+    <label class="f" for="fcDeck">Deck<select id="fcDeck"></select></label>
+    <label class="f" for="fcMode">Show<select id="fcMode"><option value="learn">Still learning + new</option><option value="all">All cards</option><option value="known">Known only</option></select></label>
+    <button class="btn small ghost" id="fcShuffle">Shuffle</button>
+    <span class="note" id="fcCount"></span>
+  </div>
+  <div class="fc-wrap">
+    <div class="fc" id="fc" tabindex="0" role="button" aria-label="Flip card">
+      <div class="fc-inner">
+        <div class="fc-face fc-front"><span class="meta" id="fcMetaF"></span><div class="q" id="fcQ"></div><div class="note">Click or press Space to flip</div></div>
+        <div class="fc-face fc-back"><span class="meta" id="fcMetaB"></span><div id="fcA"></div></div>
+      </div>
+    </div>
+    <div class="fc-ctrl">
+      <button class="btn small ghost" id="fcPrev">Previous</button>
+      <button class="btn small ghost" id="fcLearn">Still learning</button>
+      <button class="btn small" id="fcKnow">I know it</button>
+      <button class="btn small ghost" id="fcNext">Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="view" id="v-quiz">
+  <span class="chip">Quiz</span>
+  <h1 style="margin-top:8px">Quiz</h1>
+  <p class="lede">Choose a topic or take the full test. Each answer comes with an explanation.</p>
+  <div class="toolbar">
+    <label class="f" for="qzDeck">Topic<select id="qzDeck"></select></label>
+    <button class="btn small" id="qzStart">Start</button>
+    <span class="note" id="qzBest"></span>
+  </div>
+  <div id="qzBox" class="card" style="max-width:760px"></div>
+</section>
+
+<!-- ============ GLOSSARY ============ -->
+<section class="view" id="v-glossary">
+  <span class="chip">Glossary</span>
+  <h1 style="margin-top:8px">Glossary: Italian payroll terms</h1>
+  <p class="lede">Every underlined word in the modules opens its entry. Search in English or Italian.</p>
+  <input type="text" id="glSearch" placeholder="Search, e.g. comporto, RMGG, holiday" style="width:100%;max-width:520px" aria-label="Search the glossary">
+  <div class="letters" id="glLetters"></div>
+  <div class="gl" id="glList"></div>
+</section>
+
+<!-- ============ LAB ============ -->
+<section class="view" id="v-lab">
+  <span class="chip">Practice lab</span>
+  <h1 style="margin-top:8px">Practice lab</h1>
+  <p class="lede">Small calculators to check a payslip. They follow the rules in the modules and are simplified on purpose: use them to understand and to spot errors, not to replace the payroll software.</p>
+
+  <div class="card calc" style="margin-top:14px">
+    <h3 style="margin-top:0">1. Hourly, daily and overtime rate</h3>
+    <div class="inputs">
+      <label class="f" for="r_m">Monthly gross (€)<input type="number" id="r_m" value="1818.75" step="0.01"></label>
+      <label class="f" for="r_c">CCNL<select id="r_c"><option value="c">Commercio (168 / 26)</option><option value="m">Metalmeccanico (173)</option></select></label>
+      <label class="f" for="r_h">Overtime hours<input type="number" id="r_h" value="5" step="0.5"></label>
+      <label class="f" for="r_p">Maggiorazione %<input type="number" id="r_p" value="15" step="1"></label>
+    </div>
+    <div class="tablewrap"><table class="out" id="r_out"></table></div>
+  </div>
+
+  <div class="card calc" style="margin-top:14px">
+    <h3 style="margin-top:0">2. Gross to net, yearly (2026 rules)</h3>
+    <div class="inputs">
+      <label class="f" for="n_m">Monthly gross (€)<input type="number" id="n_m" value="1818.75" step="0.01"></label>
+      <label class="f" for="n_k">Monthly payments<select id="n_k"><option>14</option><option>13</option><option>12</option></select></label>
+      <label class="f" for="n_i">Worker INPS %<select id="n_i"><option value="9.19">9.19%</option><option value="9.49">9.49% (with CIGS)</option></select></label>
+      <label class="f" for="n_r">Living in<select id="n_r"><option value="mi">Milan (Lombardy)</option><option value="lo">Lombardy, no municipal surcharge</option><option value="none">Ignore addizionali</option></select></label>
+    </div>
+    <div class="tablewrap"><table class="out" id="n_out"></table></div>
+    <p class="note">Assumes a full year, no other income, no family detrazioni, no extra 1% INPS (pay under €56,224). Addizionali are estimated on this year's income.</p>
+  </div>
+
+  <div class="card calc" style="margin-top:14px">
+    <h3 style="margin-top:0">3. Who pays a sick day?</h3>
+    <div class="inputs">
+      <label class="f" for="s_c">Case<select id="s_c"><option value="c">Commercio (operaio or impiegato)</option><option value="mo">Metalmeccanico operaio</option><option value="mi">Metalmeccanico impiegato</option></select></label>
+      <label class="f" for="s_d">Length of illness (days)<input type="number" id="s_d" value="25" min="1" max="365"></label>
+      <label class="f" for="s_e">Sick event of the year (Commercio)<input type="number" id="s_e" value="1" min="1" max="10"></label>
+      <label class="f" for="s_s">Seniority (Metalmeccanico)<select id="s_s"><option value="122">up to 3 years</option><option value="153">3 to 6 years</option><option value="214">over 6 years</option></select></label>
+    </div>
+    <div class="tablewrap"><table class="out" id="s_out"></table></div>
+    <p class="note">Shows the target pay and the INPS share by band. Commercio top-ups refer to net daily pay; this view keeps the percentages simple.</p>
+  </div>
+
+  <div class="card calc" style="margin-top:14px">
+    <h3 style="margin-top:0">4. TFR for one year</h3>
+    <div class="inputs">
+      <label class="f" for="t_r">Retribuzione utile of the year (€)<input type="number" id="t_r" value="25462.50" step="0.01"></label>
+      <label class="f" for="t_f">TFR at 31 Dec of last year (€)<input type="number" id="t_f" value="10000" step="0.01"></label>
+      <label class="f" for="t_k">Revaluation %<input type="number" id="t_k" value="4.285617" step="0.000001"></label>
+    </div>
+    <div class="tablewrap"><table class="out" id="t_out"></table></div>
+  </div>
+
+  <div class="card calc" style="margin-top:14px">
+    <h3 style="margin-top:0">5. Ratei: 13th, 14th and holidays</h3>
+    <div class="inputs">
+      <label class="f" for="a_s">Start date<input type="date" id="a_s" value="2026-03-10"></label>
+      <label class="f" for="a_e">End date (or 31 Dec)<input type="date" id="a_e" value="2026-12-31"></label>
+      <label class="f" for="a_m">Monthly gross (€)<input type="number" id="a_m" value="1818.75" step="0.01"></label>
+      <label class="f" for="a_c">CCNL<select id="a_c"><option value="c">Commercio</option><option value="m">Metalmeccanico</option></select></label>
+    </div>
+    <div class="tablewrap"><table class="out" id="a_out"></table></div>
+    <p class="note">Counts a month if at least 15 calendar days fall inside the period. 13th: months in the calendar year of the end date. 14th (Commercio): months from 1 July before the end date.</p>
+  </div>
+</section>
+
+<!-- ============ SOURCES ============ -->
+<section class="view" id="v-sources">
+  <span class="chip">Sources</span>
+  <h1 style="margin-top:8px">Sources and how fresh the figures are</h1>
+  <p class="lede">Figures were checked in November 2026. Official sources first; specialist press for summaries.</p>
+  <ul id="srcList"></ul>
+  <div class="callout warn"><p>This hub is a study tool. For a real case, the CCNL text, the INPS circular and the instructions of your studio always win.</p></div>
+</section>
+
+<div class="foot">Paghe Study Hub · rules and figures as of November 2026</div>
+</main>
+</div>
+<div class="pop" id="pop" hidden role="dialog" aria-live="polite"></div>
+<script>
+const MODULES = [
+ {id:"m1",title:"How Italian payroll works",short:"Rules, actors, monthly cycle",mins:30,checks:["I can name the 4 layers of rules and say which one wins","I know what INPS, INAIL and the Agenzia delle Entrate do in payroll","I can list the monthly steps: variables, cedolino, LUL, F24, UniEmens"]},
+ {id:"m2",title:"Reading the payslip",short:"The 5 zones of the cedolino",mins:35,checks:["I can find the 5 zones on any payslip","I can explain paga base, contingenza, scatti and superminimo","I know the difference between imponibile previdenziale and fiscale"]},
+ {id:"m3",title:"Pay: levels, divisors, RAL",short:"CCNL tables and divisors",mins:40,checks:["I know the divisors of Commercio (168/26) and Metalmeccanico (173)","I can calculate RAL for a 13- and 14-month CCNL","I can pay a mid-month hire with the right divisor"]},
+ {id:"m4",title:"INPS and INAIL contributions",short:"Rates, limits, advanced benefits",mins:35,checks:["I know the worker rate 9.19% (9.49% with CIGS) and the extra 1% threshold","I know the 2026 minimale and massimale","I understand why the employer advances INPS benefits and recovers them"]},
+ {id:"m5",title:"IRPEF and net pay",short:"Brackets, detrazioni, cuneo, conguaglio",mins:50,checks:["I can apply the 2026 brackets 23/33/43%","I can calculate the detrazione for lavoro dipendente","I know the cuneo fiscale rules (tax-free sum vs extra detrazione)","I know how addizionali are withheld"]},
+ {id:"m6",title:"Holidays, ROL, ex festività",short:"Accrual, balances, 18-month rule",mins:40,checks:["I know the holiday and ROL/PAR amounts in both CCNL","I can apply the 15-day accrual rule","I know when unused holidays can be paid"]},
+ {id:"m7",title:"Sick leave and accidents",short:"INPS layers, CCNL top-up, comporto",mins:60,checks:["I know INPS sick pay: 0 / 50% / 66.66%","I know that industry impiegati get no INPS sick pay","I can explain the Commercio and Metalmeccanico top-ups and comporto","I know the INAIL percentages for infortunio"]},
+ {id:"m8",title:"Maternity, paternity, parental leave",short:"Congedi, 104, family leave",mins:55,checks:["I know maternity is 5 months at 80% INPS, topped up to 100% in both CCNL","I know paternity is 10 days at 100%","I know the 2026 parental leave rules (30%, 80%, up to 14 years)","I know Legge 104 permits"]},
+ {id:"m9",title:"13th and 14th month",short:"Ratei and counted absences",mins:30,checks:["I know accrual periods of the 13th and 14th","I know which absences count toward ratei","I can calculate ratei for a hire or an exit"]},
+ {id:"m10",title:"Overtime and 2026 tax breaks",short:"Maggiorazioni, flat taxes",mins:45,checks:["I can calculate overtime in both CCNL","I know the 2026 15% / 5% / 1% flat taxes and who gets them"]},
+ {id:"m11",title:"TFR",short:"Accrual, revaluation, pension funds",mins:50,checks:["I can calculate the yearly TFR quota (/13.5 − 0.5%)","I know how revaluation and the 17% tax work","I know the 2026 automatic enrolment rule (60 days)"]},
+ {id:"m12",title:"Hiring, contracts, leaving",short:"UniLav, contracts, notice, final pay",mins:50,checks:["I know the UniLav deadlines","I know the main contract types and their payroll effects","I can list what goes into the final payslip"]},
+ {id:"m13",title:"Deadlines and documents",short:"F24, UniEmens, CU, 770",mins:30,checks:["I know the monthly deadlines (16th, end of month)","I know the yearly dates: 16 Feb, 16 Mar, 31 Oct"]},
+ {id:"m14",title:"Benefits and travel",short:"Fringe, buoni pasto, trasferta",mins:35,checks:["I know the 2026 fringe benefit and meal voucher limits","I know what happens when a fringe limit is exceeded"]},
+ {id:"m15",title:"How to read any CCNL",short:"The 15-question checklist",mins:40,checks:["I can find the 15 key answers in a new CCNL","I know where to check CCNL updates"]}
+];
+
+const GLOSSARY = [
+ ["Busta paga","Busta paga / cedolino / prospetto paga","The payslip. The employer must give it with every payment. Same content as the LUL entry for that month.",["cedolino","payslip"]],
+ ["LUL","Libro Unico del Lavoro","The official register of each worker's attendance and pay. Must be completed by the end of the following month."],
+ ["CCNL","Contratto Collettivo Nazionale di Lavoro","National collective agreement for a sector, signed by employer associations and unions. Sets levels, minimum pay, hours, leave, top-ups."],
+ ["CNEL","Consiglio Nazionale dell'Economia e del Lavoro","Public body that keeps the archive of all CCNL and gives each one a code (e.g. C011 for Metalmeccanico industria)."],
+ ["RAL","Retribuzione Annua Lorda","Yearly gross pay: monthly gross × number of monthly payments, plus fixed yearly items. Excludes overtime and variable bonuses."],
+ ["Lordo","Retribuzione lorda","Gross pay, before INPS contributions and taxes."],
+ ["Netto","Netto in busta","Net pay actually paid to the worker after all deductions."],
+ ["Imponibile previdenziale","Imponibile contributivo","The base on which INPS contributions are calculated: almost all pay, minus a few exempt items."],
+ ["Imponibile fiscale","Reddito imponibile IRPEF","The base for income tax: imponibile previdenziale minus the worker's INPS contributions (and other deductible items)."],
+ ["Paga base","Paga base / minimo tabellare","The base monthly pay for a level, from the CCNL table.",["minimo tabellare","minimi tabellari"]],
+ ["Contingenza","Indennità di contingenza","Old cost-of-living allowance, frozen in 1992. Still a separate line in some CCNL such as Commercio."],
+ ["EDR","Elemento Distinto della Retribuzione","A fixed €10.33 a month from a 1992 agreement, still shown in some CCNL."],
+ ["Terzo elemento","Terzo elemento","A small fixed provincial amount; in Commercio €2.07 a month."],
+ ["Superminimo","Superminimo individuale","Pay above the CCNL minimum agreed with the worker. If assorbibile, future CCNL increases can absorb it.",["superminimo assorbibile"]],
+ ["Assorbibile","Assorbibile / non assorbibile","An assorbibile amount can be reduced when CCNL minimums rise, so the gross stays the same."],
+ ["Scatti di anzianità","Scatti / aumenti periodici di anzianità","Fixed pay increases for years of service with the same employer. Commercio: every 3 years (max 10). Metalmeccanico: every 2 years (max 5).",["scatti"]],
+ ["Livello","Livello di inquadramento","The worker's grade in the CCNL. Decides minimum pay, trial period and notice.",["livelli","livelli di inquadramento"]],
+ ["Qualifica","Qualifica","Legal category: operaio, impiegato, quadro or dirigente. Changes some rules, such as INPS sick pay."],
+ ["Operaio","Operaio","Manual worker. In industry, operai receive INPS sick pay.",["operai"]],
+ ["Impiegato","Impiegato","Clerical or technical employee. In industry, impiegati do not receive INPS sick pay; the employer pays all of it.",["impiegati"]],
+ ["Quadro","Quadro","Middle manager category, above impiegati and below dirigenti.",["quadri"]],
+ ["Divisore","Divisore orario / giornaliero","Fixed number set by the CCNL to turn monthly pay into hourly or daily pay. Commercio 168 and 26; Metalmeccanico 173.",["divisori","divisors","divisor"]],
+ ["Mensilizzato","Lavoratore mensilizzato","A worker paid a fixed monthly amount, whatever the number of working days in the month.",["mensilizzati"]],
+ ["Retribuzione di fatto","Retribuzione di fatto","The pay the worker really gets (minimum + scatti + superminimo + fixed allowances), as opposed to the CCNL minimum only."],
+ ["Rateo","Rateo / ratei","A monthly share of something that accrues during the year: 13th, 14th, holidays, ROL. A month counts with at least 15 days.",["ratei"]],
+ ["Tredicesima","Tredicesima mensilità","The 13th monthly payment, paid in December in almost all CCNL.",["13th"]],
+ ["Quattordicesima","Quattordicesima mensilità","The 14th monthly payment, paid in July in some CCNL (e.g. Commercio). Accrues July to June.",["14th"]],
+ ["Elemento perequativo","Elemento perequativo","Metalmeccanico: €485 paid in June to workers who receive no company bonus or other extra pay."],
+ ["INPS","Istituto Nazionale della Previdenza Sociale","National social security institute: pensions and benefits such as sick pay, maternity, NASpI. Collects contributions."],
+ ["INAIL","Istituto Nazionale Assicurazione Infortuni sul Lavoro","Insurance against accidents at work and occupational diseases. Premiums paid only by the employer."],
+ ["IVS","Invalidità, Vecchiaia, Superstiti","The pension contribution. Worker share 9.19% in most cases."],
+ ["CIGS","Cassa Integrazione Guadagni Straordinaria","Wage support in company crises. Where it applies, the worker pays an extra 0.30%."],
+ ["CIGO","Cassa Integrazione Guadagni Ordinaria","Wage support for temporary stops in industry (e.g. lack of orders)."],
+ ["FIS","Fondo di Integrazione Salariale","Wage support fund for sectors without CIG, such as many commerce companies."],
+ ["NASpI","Nuova Assicurazione Sociale per l'Impiego","Unemployment benefit paid by INPS after involuntary loss of a job."],
+ ["Ticket di licenziamento","Contributo NASpI per licenziamento","A sum the employer pays to INPS when ending an open-ended contract in a way that gives access to NASpI."],
+ ["UniEmens","Denuncia UniEmens","Monthly online report to INPS with each worker's pay, contributions and events. Due by the end of the following month.",["Uniemens"]],
+ ["F24","Modello F24","The payment form for taxes and contributions. Payroll F24 is due by the 16th of the following month."],
+ ["CU","Certificazione Unica","Yearly statement of income paid and taxes withheld, given to the worker and sent to the Agenzia delle Entrate by 16 March."],
+ ["770","Modello 770","Yearly return of the withholding agent (sostituto d'imposta), due 31 October."],
+ ["730","Modello 730","The worker's tax return. Refunds or extra tax are paid through the payslip from July."],
+ ["Sostituto d'imposta","Sostituto d'imposta","The employer acting as withholding agent: it deducts tax from pay and pays it to the State."],
+ ["IRPEF","Imposta sul Reddito delle Persone Fisiche","Personal income tax. 2026 brackets: 23% to €28,000, 33% to €50,000, 43% above."],
+ ["Scaglioni","Scaglioni IRPEF","Income brackets; each rate applies only to the income inside its bracket."],
+ ["Detrazioni","Detrazioni d'imposta","Amounts subtracted from gross tax (IRPEF lorda): for employment, dependants, the cuneo ulteriore detrazione.",["detrazione"]],
+ ["Trattamento integrativo","Trattamento integrativo (ex bonus Renzi)","Up to €1,200 a year paid in the payslip to workers with income up to €15,000 (and some up to €28,000)."],
+ ["Cuneo fiscale","Cuneo fiscale","The gap between labour cost and net pay. Since 2025: a tax-free sum for income up to €20,000 and an extra detrazione from €20,000 to €40,000."],
+ ["Addizionale regionale","Addizionale regionale IRPEF","Regional income surcharge. Lombardy: 1.23% to 1.73%. Withheld in 11 instalments the following year.",["addizionali"]],
+ ["Addizionale comunale","Addizionale comunale IRPEF","Municipal income surcharge. Milan: 0.8%, exempt up to €23,000. Advance of 30% in the current year, balance the next year."],
+ ["Conguaglio","Conguaglio","The final adjustment. Fiscal conguaglio: yearly tax recalculation in December/February. INPS conguaglio: recovering advanced benefits by offsetting them against contributions."],
+ ["Acconto","Acconto","An advance payment, for example the 30% advance of the addizionale comunale."],
+ ["Massimale","Massimale contributivo","Yearly cap on pay subject to pension contributions for workers with no contributions before 1996: €122,295 in 2026."],
+ ["Minimale","Minimale di retribuzione giornaliera","Minimum daily pay on which contributions must be paid: €58.13 in 2026."],
+ ["TFR","Trattamento di Fine Rapporto","Severance pay accrued every year (pay / 13.5, minus 0.5%), revalued yearly and paid at the end of employment or sent to a pension fund."],
+ ["Retribuzione utile","Retribuzione utile ai fini TFR","The pay items used to calculate TFR: all non-occasional pay unless the CCNL excludes them."],
+ ["Rivalutazione","Rivalutazione del TFR","Yearly increase of accrued TFR: 1.5% + 75% of ISTAT inflation. Taxed at 17%."],
+ ["Imposta sostitutiva","Imposta sostitutiva","A flat tax that replaces IRPEF on a specific amount: 17% on TFR revaluation, 1% on productivity bonuses, 5% or 15% on some 2026 items."],
+ ["Fondo di Tesoreria","Fondo di Tesoreria INPS","Where companies with 50+ employees send the TFR that does not go to a pension fund.",["Fondo Tesoreria"]],
+ ["Previdenza complementare","Previdenza complementare / fondo pensione","Supplementary pension fund. From 1 July 2026 first-time hires are enrolled automatically, with 60 days to opt out.",["pension fund"]],
+ ["Fon.Te","Fondo Pensione Fon.Te","The pension fund of the Commercio/terziario CCNL."],
+ ["Cometa","Fondo Cometa","The pension fund of the Metalmeccanico CCNL."],
+ ["Fondo Est","Fondo Est","The supplementary health fund of the Commercio/terziario CCNL."],
+ ["Metasalute","Fondo mètaSalute","The supplementary health fund of the Metalmeccanico CCNL."],
+ ["Anticipo TFR","Anticipazione del TFR","Advance of up to 70% of accrued TFR after 8 years, for medical costs, first home or some leave."],
+ ["Ferie","Ferie","Paid annual holidays. By law at least 4 weeks; the CCNL can give more."],
+ ["ROL","Riduzione Orario di Lavoro","Paid leave hours from the CCNL. Commercio: 56 or 72 hours. Metalmeccanico: 72 hours inside the 104 PAR."],
+ ["PAR","Permessi Annui Retribuiti","Metalmeccanico: 104 hours a year of paid leave (72 ROL + 32 ex festività)."],
+ ["Ex festività","Festività soppresse","Four holidays abolished in 1977 (19 March, Ascension, Corpus Domini, 29 June; 4 November is paid differently). Now 32 hours of paid leave."],
+ ["Festività","Festività nazionali","Public holidays: paid even if not worked; extra pay if one falls on a Sunday."],
+ ["Banca ore","Banca ore","An account where overtime hours are saved as time off instead of being paid."],
+ ["Straordinario","Lavoro straordinario","Overtime: work beyond 40 hours a week (or the CCNL normal hours). Paid with a maggiorazione."],
+ ["Lavoro supplementare","Lavoro supplementare","For part-time workers: hours beyond the contract but within full-time hours."],
+ ["Maggiorazione","Maggiorazione","Extra percentage on the hourly rate for overtime, night, Sunday or holiday work.",["maggiorazioni"]],
+ ["Carenza","Periodo di carenza","The first 3 days of illness (or of an accident at work), not paid by INPS/INAIL. The CCNL says if the employer pays."],
+ ["Comporto","Periodo di comporto","Maximum sick leave during which the job is protected. After it, dismissal is possible."],
+ ["RMGG","Retribuzione Media Globale Giornaliera","Daily average pay used by INPS for sick pay and maternity: last month's pay / 30 plus the daily share of 13th/14th."],
+ ["Integrazione","Integrazione a carico del datore","The employer's top-up on an INPS or INAIL benefit, required by the CCNL."],
+ ["Indennità di malattia","Indennità di malattia INPS","INPS sick pay: 50% days 4–20, 66.66% days 21–180, for workers who are covered."],
+ ["Fasce di reperibilità","Fasce di reperibilità","Hours when a sick worker must be at home for checks: 10–12 and 17–19, every day."],
+ ["PUC","Protocollo Unico del Certificato","The number of the online medical certificate, which the worker gives the employer."],
+ ["Infortunio","Infortunio sul lavoro","Accident at work, covered by INAIL: 60% from day 4 to 90, 75% from day 91, plus CCNL top-up."],
+ ["Congedo di maternità","Congedo di maternità (astensione obbligatoria)","Compulsory maternity leave: 5 months, INPS 80%, often topped up to 100% by the CCNL.",["maternità obbligatoria","maternity leave"]],
+ ["Interdizione anticipata","Interdizione anticipata","Earlier maternity leave for a risky pregnancy or a risky job."],
+ ["Congedo di paternità","Congedo di paternità obbligatorio","10 working days for the father, 100% paid by INPS.",["paternità obbligatoria"]],
+ ["Congedo parentale","Congedo parentale","Optional parental leave: up to 10–11 months per couple until the child is 14 (2026). INPS 30%, up to 3 months at 80% before age 6."],
+ ["Riposi giornalieri","Riposi giornalieri (allattamento)","Daily rest of 2 hours (1 if working less than 6 hours) in the child's first year, paid by INPS."],
+ ["Legge 104","Legge 104/1992","Law on disability: 3 paid days a month to assist a family member with serious disability, or for one's own disability."],
+ ["Aspettativa","Aspettativa non retribuita","Unpaid leave. Does not accrue holidays, 13th/14th or seniority, as a rule."],
+ ["Preavviso","Periodo di preavviso","Notice period. If not worked, the side that skips it pays the indennità sostitutiva."],
+ ["Indennità sostitutiva","Indennità sostitutiva","Money paid instead of something not enjoyed: notice not worked, holidays not taken at exit."],
+ ["Dimissioni telematiche","Dimissioni telematiche","Resignation must be done online on the Ministry of Labour portal to be valid.",["dimissioni"]],
+ ["UniLav","Comunicazione obbligatoria UniLav","Online notice of hiring (by the day before), changes and termination (within 5 days)."],
+ ["Periodo di prova","Periodo di prova","Trial period. Length set by the CCNL by level; either side can leave without notice."],
+ ["Apprendistato","Contratto di apprendistato","Training contract for young workers with low employer contributions and lower level or pay."],
+ ["Tempo determinato","Contratto a tempo determinato","Fixed-term contract: up to 12 months free, up to 24 with a reason, extra 1.4% NASpI contribution."],
+ ["Part-time","Contratto a tempo parziale","Reduced hours; pay and accruals proportional."],
+ ["Fringe benefit","Fringe benefit / beni e servizi in natura","Goods and services given to the worker. Tax-free up to €1,000 (€2,000 with dependent children) in 2025–2027."],
+ ["Buoni pasto","Buoni pasto","Meal vouchers. Tax-free up to €10 a day if electronic (2026), €4 if paper."],
+ ["Trasferta","Indennità di trasferta","Allowance for work outside the usual workplace. Flat allowance tax-free up to €46.48 a day in Italy."],
+ ["Premio di risultato","Premio di risultato / di produttività","Company bonus linked to measurable targets. 2026–2027: 1% flat tax up to €5,000."],
+ ["Welfare aziendale","Welfare aziendale","Benefits under Art. 51 TUIR (education, care, health, transport): no tax, no contributions."],
+ ["Consulente del lavoro","Consulente del lavoro","Licensed payroll and labour law professional who runs payroll for companies."],
+ ["TUIR","Testo Unico delle Imposte sui Redditi","The main income tax law. Art. 13 = employment detrazioni; Art. 51 = what is taxable pay."],
+ ["IPCA","Indice dei Prezzi al Consumo Armonizzato","Inflation index used in CCNL renewals to set pay increases."],
+ ["Costo aziendale","Costo del lavoro","Total cost for the employer: gross pay + employer contributions + TFR + INAIL + other costs."],
+ ["Assegno Unico","Assegno Unico Universale","Monthly child benefit paid directly by INPS (not through payroll), which replaced family allowances and child detrazioni for children under 21."],
+ ["Testo Unico maternità","D.Lgs. 151/2001","The main law on maternity, paternity and parental leave."]
+];
+
+const CARDS = [
+ ["m1","Which source wins if the law, the CCNL and the individual contract give different holiday days?","The one most favourable to the worker. Lower layers can only improve the rights given by higher layers."],
+ ["m1","What is the employer's role as sostituto d'imposta?","It calculates and withholds the worker's IRPEF and INPS share from pay, then pays them to the State with the F24."],
+ ["m1","Payroll of March: when are F24 and UniEmens due?","F24 by 16 April; UniEmens by 30 April."],
+ ["m1","Who pays INAIL premiums?","Only the employer."],
+ ["m2","What are the 5 zones of a payslip?","Header, fixed pay elements, body (competenze/trattenute), contributions and tax, bottom (net, progressivi, balances, TFR)."],
+ ["m2","Imponibile fiscale = ?","Imponibile previdenziale minus the worker's INPS contributions (and other deductible items)."],
+ ["m2","What does 'superminimo assorbibile' mean?","Extra individual pay that can be absorbed by future CCNL increases, so gross pay may stay the same after a renewal."],
+ ["m2","What is the contingenza?","An old cost-of-living allowance frozen in 1992, still a separate line in Commercio."],
+ ["m3","Commercio divisors?","168 for hourly pay, 26 for daily pay."],
+ ["m3","Metalmeccanico hourly divisor?","173 (about 40 h × 52 / 12)."],
+ ["m3","RAL of a Commercio IV level (Nov 2026)?","1,818.75 × 14 = 25,462.50 euro."],
+ ["m3","How many monthly payments in Metalmeccanico?","13 (no 14th), plus the elemento perequativo of 485 euro in June if no company bonus."],
+ ["m3","Metalmeccanico level C3 corresponds to which old level?","The old 5th level. Minimum 2,211.43 euro from June 2026."],
+ ["m3","How often do scatti di anzianità mature?","Commercio: every 3 years, max 10. Metalmeccanico: every 2 years, max 5."],
+ ["m4","Standard worker INPS rate?","9.19% (9.49% where CIGS applies, e.g. industry over 15 staff)."],
+ ["m4","When does the extra 1% INPS apply in 2026?","On pay above 56,224 euro a year (4,685 a month)."],
+ ["m4","2026 daily minimale?","58.13 euro a day."],
+ ["m4","2026 massimale (post-1996 workers)?","122,295 euro a year."],
+ ["m4","Why does the payslip show an INPS sick pay line the employer 'recovers'?","The employer advances the INPS benefit and then offsets it against contributions due in the UniEmens (conguaglio)."],
+ ["m5","2026 IRPEF brackets?","23% up to 28,000; 33% from 28,000 to 50,000; 43% above 50,000."],
+ ["m5","Detrazione lavoro dipendente for income 15,000–28,000?","1,910 + 1,190 × (28,000 − R) / 13,000."],
+ ["m5","Detrazione lavoro dipendente for income 28,000–50,000?","1,910 × (50,000 − R) / 22,000 (+65 euro between 25,000 and 35,000)."],
+ ["m5","Cuneo fiscale for income up to 20,000?","A tax-free sum: 7.1% (≤8,500), 5.3% (≤15,000), 4.8% (≤20,000) of employment income."],
+ ["m5","Cuneo fiscale for income 20,000–40,000?","An extra detrazione of 1,000 euro up to 32,000, falling to 0 at 40,000."],
+ ["m5","How are addizionali withheld?","Balance of last year in 11 instalments (Jan–Nov); municipal 30% advance in 9 instalments (Mar–Nov)."],
+ ["m5","What is the trattamento integrativo?","Up to 1,200 euro a year (100 a month) for income up to 15,000 if the worker has enough tax; limited cases up to 28,000."],
+ ["m5","Milan municipal surcharge?","0.8%, with exemption for income up to 23,000 euro."],
+ ["m6","Legal minimum holidays?","4 weeks a year. At least 2 in the year, the rest within 18 months."],
+ ["m6","Commercio holidays?","26 working days a year on a 6-day week basis (2.1667 a month)."],
+ ["m6","Metalmeccanico holidays?","4 weeks; +1 day after 10 years; 5 weeks after 18 years."],
+ ["m6","Metalmeccanico PAR?","104 hours: 72 ROL + 32 ex festività."],
+ ["m6","Commercio ROL?","56 hours (up to 15 staff) or 72 hours (over 15), plus 32 hours ex festività. New hires build up gradually."],
+ ["m6","When does a month count for accruals?","When the worker is employed (or on a counted absence) for at least 15 days in it."],
+ ["m6","Can holidays be paid instead of taken?","The legal 4 weeks only at the end of employment. Extra CCNL days, ROL and ex festività can be paid if unused."],
+ ["m7","INPS sick pay percentages?","Days 1–3: 0 (carenza). Days 4–20: 50%. Days 21–180: 66.66% of the RMGG."],
+ ["m7","Does an impiegato in industry get INPS sick pay?","No. The employer pays all sick pay as set by the CCNL. Industry operai do get INPS."],
+ ["m7","Does an impiegato in commerce get INPS sick pay?","Yes. In the terziario sector operai, impiegati and quadri are covered."],
+ ["m7","Commercio sick top-up?","Carenza 100% for the first 2 events a year (66% 3rd, 50% 4th, 0 from 5th); 75% days 4–20; 100% from day 21."],
+ ["m7","Commercio comporto?","180 days in the calendar year."],
+ ["m7","Metalmeccanico sick pay?","Full pay for 122 / 153 / 214 days (by seniority up to 3 / 3–6 / over 6 years), then 80%."],
+ ["m7","Metalmeccanico comporto?","183 / 274 / 365 days counted over the last 3 years."],
+ ["m7","How is the RMGG calculated for a monthly worker?","Previous month's pay / 30, plus the daily share of 13th/14th month."],
+ ["m7","Fasce di reperibilità?","10:00–12:00 and 17:00–19:00, every day."],
+ ["m7","INAIL percentages for infortunio?","Day of accident 100% employer; next 3 days 60% employer; INAIL 60% days 4–90, 75% from day 91."],
+ ["m8","Compulsory maternity leave?","5 months (usually 2 before + 3 after birth), INPS 80% of RMGG."],
+ ["m8","Do Commercio and Metalmeccanico top up maternity?","Yes, both to 100% during compulsory maternity leave."],
+ ["m8","Paternity leave?","10 working days (20 for multiple births), 100% paid by INPS, from 2 months before to 5 months after birth."],
+ ["m8","Congedo parentale in 2026?","Up to the child's 14th birthday; INPS 30% for up to 9 months per couple, up to 3 months at 80% before age 6."],
+ ["m8","Riposi giornalieri?","2 hours a day (1 if working day under 6 h) during the child's first year, paid 100% by INPS."],
+ ["m8","Legge 104 permits?","3 paid days a month (can be split into hours), paid by INPS."],
+ ["m8","Malattia del figlio from 3 to 14 years (2026)?","10 days a year per parent, unpaid by law."],
+ ["m9","Commercio 14th month accrual period?","July to June, paid in July."],
+ ["m9","Which absences do NOT accrue 13th/14th?","Congedo parentale, unpaid leave (aspettativa), unjustified absence, strikes."],
+ ["m9","Worker leaves 20 August. How many 13th-month ratei?","8 (August counts: 20 days ≥ 15)."],
+ ["m10","Commercio overtime percentages?","15% (41st–48th hour), 20% (beyond 48th), 30% Sunday/holiday, 50% night not in shifts."],
+ ["m10","2026 flat tax on night/holiday/shift maggiorazioni?","15% up to 1,500 euro, for 2025 income ≤ 40,000."],
+ ["m10","2026 flat tax on CCNL renewal increases?","5% on the increase, for 2025 income ≤ 33,000."],
+ ["m10","Premio di risultato 2026–2027?","1% flat tax up to 5,000 euro (0% if converted to welfare)."],
+ ["m10","Legal weekly limit including overtime?","48 hours on average over 4 months."],
+ ["m11","Yearly TFR quota formula?","Retribuzione utile / 13.5, minus 0.50% of the retribuzione utile."],
+ ["m11","TFR revaluation?","1.5% fixed + 75% of ISTAT inflation, on TFR accrued up to the previous 31 December. 17% tax on it."],
+ ["m11","Where does TFR go in a company with 50+ employees if no pension fund?","To the Fondo di Tesoreria INPS."],
+ ["m11","2026 rule for first-time hires and pension funds?","From 1 July 2026 automatic enrolment in the CCNL fund; 60 days to opt out."],
+ ["m11","Anticipo TFR conditions?","After 8 years, up to 70%, once, for medical costs, first home or some leave."],
+ ["m12","UniLav deadline for a hire?","By the day before the first working day."],
+ ["m12","How must a worker resign?","Online on the Ministry portal (dimissioni telematiche)."],
+ ["m12","Fixed-term contract limits?","12 months free; up to 24 with a reason; max 4 extensions; extra 1.4% NASpI contribution."],
+ ["m12","Commercio IV level, 4 years' seniority, is dismissed. Notice?","20 calendar days."],
+ ["m12","What goes into the final payslip?","Last days, unused holidays/ROL, ratei 13th/14th, notice pay if due, TFR, fiscal conguaglio."],
+ ["m13","INAIL autoliquidazione deadline?","16 February."],
+ ["m13","CU deadline?","16 March (to workers and to the Agenzia delle Entrate)."],
+ ["m13","770 deadline?","31 October."],
+ ["m13","LUL deadline?","By the end of the following month."],
+ ["m14","2026 fringe benefit limits?","1,000 euro a year; 2,000 with dependent children."],
+ ["m14","Fringe benefits of 1,050 euro for a worker without children: how much is taxed?","All 1,050 euro: if the limit is exceeded, the whole amount is taxable."],
+ ["m14","2026 meal voucher limits?","Electronic 10 euro a day; paper 4 euro."],
+ ["m14","Trasferta flat allowance tax-free limit?","46.48 euro a day in Italy; 77.47 abroad."],
+ ["m15","CNEL code of Metalmeccanico industria?","C011."],
+ ["m15","When does the Commercio Confcommercio CCNL expire?","31 March 2027."],
+ ["m15","What is a 'contratto pirata'?","A CCNL signed by unrepresentative unions with lower pay. INPS contributions are still due on the main sector CCNL minimums."]
+];
+
+const QUIZ = [
+ ["m1","A CCNL gives 26 holiday days, the law gives 4 weeks. The individual contract says 22 days. What applies?",["22 days (individual contract)","4 weeks (law)","26 days (CCNL)"],2,"Lower layers can only improve rights. The individual contract cannot go below the CCNL."],
+ ["m1","Payroll of June 2026: the F24 is due by…",["30 June","16 July","31 July"],1,"F24 for withholdings and contributions is due by the 16th of the following month."],
+ ["m2","Imponibile previdenziale is 2,000 and the worker's INPS is 183.80. What is the imponibile fiscale (no other items)?",["2,000.00","1,816.20","2,183.80"],1,"The worker's INPS share is deducted from the tax base: 2,000 − 183.80."],
+ ["m2","A superminimo assorbibile of 100 euro; the CCNL minimum rises by 40 euro. With absorption, the superminimo becomes…",["140","100","60"],2,"The increase is absorbed: the superminimo falls to 60 and the gross stays the same."],
+ ["m3","Commercio IV (1,818.75). What is the hourly rate?",["10.83","10.51","11.04"],0,"1,818.75 / 168 = 10.8259."],
+ ["m3","Metalmeccanico C3 (2,211.43) × 13 months gives a RAL of…",["26,537.16","28,748.59","30,960.02"],1,"2,211.43 × 13 = 28,748.59."],
+ ["m3","Which statement about scatti is right?",["Metalmeccanico: every 3 years, max 10","Commercio: every 3 years, max 10","Both: every 2 years, max 5"],1,"Commercio every 3 years up to 10; Metalmeccanico every 2 years up to 5."],
+ ["m4","In 2026 the extra 1% worker INPS contribution applies…",["On all pay","On pay above 56,224 euro a year","On pay above 122,295 euro a year"],1,"The first pension bracket in 2026 is 56,224 euro (4,685 a month)."],
+ ["m4","A worker in an industrial company with 60 employees usually pays INPS at…",["9.19%","9.49%","10.19%"],1,"9.19% + 0.30% CIGS share."],
+ ["m5","Taxable income 30,000 in 2026. IRPEF lorda?",["6,900","7,100","7,140"],1,"28,000 × 23% = 6,440, plus 2,000 × 33% = 660. Total 7,100. With the old 35% it would have been 7,140."],
+ ["m5","Income 25,000: the cuneo benefit is…",["A tax-free sum of 4.8%","An extra detrazione of 1,000 euro","Nothing"],1,"Between 20,000 and 32,000 the cuneo is an extra detrazione of 1,000 euro."],
+ ["m5","Income 36,000: the ulteriore detrazione is…",["1,000","500","0"],1,"1,000 × (40,000 − 36,000) / 8,000 = 500."],
+ ["m5","When is last year's addizionale regionale withheld?",["All in December","In 11 instalments January–November of the next year","In 9 instalments March–November"],1,"The balance is spread over 11 months from January. 9 instalments are for the municipal advance."],
+ ["m6","A Commercio worker hired on 20 March. Does March count for holiday accrual?",["Yes","No, only 12 days in March"],1,"20–31 March is 12 days, under 15: March does not count."],
+ ["m6","Metalmeccanico worker with 20 years of service. Holidays?",["4 weeks","4 weeks + 1 day","5 weeks"],2,"Over 18 years of service: 5 weeks."],
+ ["m6","Which can be paid in money during employment if not used?",["The legal 4 weeks of ferie","ROL and ex festività","Both"],1,"The legal minimum of ferie can be paid only at the end of employment."],
+ ["m7","An impiegata in a metalmeccanico factory is sick for 8 days. Who pays days 4–8?",["INPS 50% + employer top-up","Only the employer","Nobody"],1,"Industry impiegati are not covered by INPS sick pay; the employer pays according to the CCNL."],
+ ["m7","INPS sick pay on day 25 of an illness is…",["50%","66.66%","80%"],1,"From day 21 to 180: 66.66%."],
+ ["m7","Commercio, 3rd sick event of the year, 2 days. Employer pays the carenza at…",["100%","66%","50%"],1,"First 2 events 100%, 3rd 66%, 4th 50%, from the 5th nothing (with exceptions)."],
+ ["m7","Metalmeccanico worker with 5 years' seniority: full pay for how many sick days?",["122","153","214"],1,"3 to 6 years: 153 days at 100%, then 80% up to a comporto of 274 days."],
+ ["m7","Commercio comporto is…",["180 days in the calendar year","365 days in 3 years","183 days in 3 years"],0,"Commercio: 180 days in the calendar year."],
+ ["m8","Compulsory maternity: INPS pays…",["30%","80%","100%"],1,"80% of RMGG; Commercio and Metalmeccanico top up to 100%."],
+ ["m8","In 2026, congedo parentale can be used until the child is…",["8","12","14"],2,"The 2026 Budget Law raised the limit from 12 to 14 years."],
+ ["m8","Paternity leave (obbligatorio) is…",["5 days at 80%","10 days at 100%","3 months at 30%"],1,"10 working days paid 100% by INPS."],
+ ["m9","A Metalmeccanico worker leaves on 10 June. 13th-month ratei?",["5","6","5.5"],0,"January–May = 5 full months; June has only 10 days (<15), so it does not count."],
+ ["m9","Commercio 14th month paid in July covers…",["January–December","July of last year to June","January–June"],1,"The 14th accrues July–June."],
+ ["m10","Commercio IV, 2 hours of Sunday overtime. Pay?",["21.65","25.11","28.15"],2,"10.8259 × 1.30 × 2 = 28.15."],
+ ["m10","2026: a worker with 2025 income of 38,000 gets night maggiorazioni of 900 euro. Tax on them?",["IRPEF normal","15% flat tax","5% flat tax"],1,"Income ≤ 40,000 → 15% flat tax up to 1,500 euro on night/holiday/shift maggiorazioni."],
+ ["m10","Premio di risultato 2026 up to 5,000 euro is taxed at…",["10%","5%","1%"],2,"For 2026–2027 the substitute tax is 1% (0% if converted into welfare)."],
+ ["m11","Retribuzione utile 27,000. Yearly TFR quota (net of the 0.5%)?",["2,000.00","1,865.00","1,850.00"],1,"27,000 / 13.5 = 2,000 − 0.5% × 27,000 (135) = 1,865."],
+ ["m11","The 17% tax on TFR applies to…",["The whole TFR","Only the yearly revaluation","Only the quota of the year"],1,"The imposta sostitutiva of 17% is on the revaluation only."],
+ ["m11","A first-time hire from 1 July 2026 says nothing about the pension fund. After 60 days…",["TFR stays in the company","Automatic enrolment in the CCNL fund is confirmed","TFR goes to INPS"],1,"Automatic enrolment, with 60 days to opt out."],
+ ["m12","A resignation sent by email is…",["Valid","Not valid: it must be done online on the Ministry portal","Valid only with a signature"],1,"Dimissioni must be telematiche to be valid (with few exceptions)."],
+ ["m12","The UniLav for a hire on Monday 7 December is due by…",["Friday 4 December","Sunday 6 December","Monday 7 December"],1,"By the day before the start of work (it can be sent on a holiday)."],
+ ["m13","The CU is due to workers by…",["28 February","16 March","30 April"],1,"16 March."],
+ ["m14","Worker with dependent children gets 1,800 euro of fringe benefits. Taxable amount?",["0","800","1,800"],0,"Limit with children is 2,000 euro, so all 1,800 is tax-free."],
+ ["m14","A daily electronic meal voucher of 12 euro in 2026: taxable part?",["0","2 euro","12 euro"],1,"Electronic vouchers are exempt up to 10 euro; the 2 euro excess is taxable."],
+ ["m15","Which question is NOT one you look up in a new CCNL?",["Divisors","Comporto","IRPEF brackets"],2,"IRPEF brackets are set by law, the same for every CCNL."]
+];
+
+const PLAN = [
+ {week:"Week 1 · The base",sessions:[
+  {t:"Session 1 · The system",items:["Read Module 1","Flashcards: Module 1","At work: find the CCNL code, level and qualifica of 3 employees in Zucchetti"]},
+  {t:"Session 2 · The payslip",items:["Read Module 2","Take one real cedolino and mark the 5 zones","Flashcards: Module 2"]},
+  {t:"Session 3 · Pay and divisors",items:["Read Module 3","Lab 1: calculate the hourly rate for one Commercio and one Metalmeccanico worker","Quiz: Module 3"]},
+  {t:"Session 4 · Contributions",items:["Read Module 4","At work: find the INPS rate on two payslips; is it 9.19% or 9.49%? Why?","Flashcards: Modules 3–4"]},
+  {t:"Session 5 · Tax",items:["Read Module 5","Lab 2: gross to net for RAL 25,000 and 35,000","Quiz: Modules 4–5"]}
+ ]},
+ {week:"Week 2 · Absences",sessions:[
+  {t:"Session 6 · Holidays and permits",items:["Read Module 6","At work: check one worker's ferie/ROL balance month by month","Flashcards: Module 6"]},
+  {t:"Session 7 · Sick leave, part 1",items:["Read Module 7 up to 'Worked example'","Flashcards: Module 7","Write in your own words why an industry impiegato has no INPS sick pay"]},
+  {t:"Session 8 · Sick leave, part 2",items:["Finish Module 7 (infortunio)","Lab 3: try 5, 25 and 200 days for each case","Quiz: Module 7"]},
+  {t:"Session 9 · Maternity and parental leave",items:["Read Module 8","At work: find a maternity payslip and the INPS line vs the top-up line","Flashcards: Module 8"]},
+  {t:"Session 10 · Review week 1–2",items:["Quiz: All topics (first try)","Re-read the cards you marked 'Still learning'","Note 3 questions to ask a senior colleague"]}
+ ]},
+ {week:"Week 3 · Extra pay, TFR, end of employment",sessions:[
+  {t:"Session 11 · 13th and 14th",items:["Read Module 9","Lab 5: ratei for a hire on 10 March and an exit on 20 August","Flashcards: Module 9"]},
+  {t:"Session 12 · Overtime and 2026 tax breaks",items:["Read Module 10","At work: find a payslip with the 15% or 5% flat tax lines","Quiz: Module 10"]},
+  {t:"Session 13 · TFR",items:["Read Module 11","Lab 4: TFR for your two example workers","Flashcards: Module 11"]},
+  {t:"Session 14 · Hiring and leaving",items:["Read Module 12","At work: look at a final payslip (competenze di fine rapporto) and list each item","Flashcards: Module 12"]},
+  {t:"Session 15 · Review week 3",items:["Quiz: Modules 9–12","Explain TFR to a friend in 3 sentences (good test!)"]}
+ ]},
+ {week:"Week 4 · Calendar, benefits and practice",sessions:[
+  {t:"Session 16 · Deadlines",items:["Read Module 13","Make your own monthly calendar for the studio's clients","Flashcards: Module 13"]},
+  {t:"Session 17 · Benefits",items:["Read Module 14","At work: check one client's meal vouchers and fringe benefits against the 2026 limits","Flashcards: Module 14"]},
+  {t:"Session 18 · Any CCNL",items:["Read Module 15","Pick a CCNL you have never used (e.g. Turismo or Studi professionali) and fill the 15 answers","Flashcards: Module 15"]},
+  {t:"Session 19 · Full practice",items:["Recalculate one real payslip from start to end with the lab and compare","Quiz: All topics (second try)"]},
+  {t:"Session 20 · Final review",items:["All flashcards in 'Still learning' until the pile is empty","Quiz: All topics, aim for 90%+","Tick every self-check in all modules"]}
+ ]}
+];
+
+const SOURCES = [
+ ["INPS circular 6/2026: minimale, massimale, 1% threshold (via INPS news)","https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.02.lavoratori-dipendenti-limite-minimo-di-retribuzione-giornaliera-2026.html"],
+ ["INPS: who receives sick pay (indennità di malattia)","https://www.inps.it/it/it/dettaglio-approfondimento.schede-informative.indennit--di-malattia-e-visite-mediche-di-controllo.html"],
+ ["Legge di Bilancio 2026: IRPEF 33% and payslip changes (Namirial)","https://focus.namirial.com/it/busta-paga-2026/"],
+ ["Agenzia Entrate circolare 2/E 2026 on the 5% and 15% flat taxes (PDF)","https://www.fiscoetasse.com/files/21363/circolare-2-del-24022026.pdf"],
+ ["Cuneo fiscale 2026: tax-free sum and extra detrazione","https://www.dipendenti.it/guida/cuneo-fiscale-2026"],
+ ["Detrazioni lavoro dipendente 2026 formulas","https://fiscomania.com/detrazioni-per-redditi-da-lavoro-dipendente/"],
+ ["CCNL Commercio Confcommercio: minimums from 1 Nov 2026, scatti, divisors","https://leggeinchiaro.it/ccnl-commercio-confcommercio-tabelle-retributive/"],
+ ["CCNL Metalmeccanica industria: minimums from 1 Jun 2026 (ecnews)","https://www.ecnews.it/lavoro/rapporto-di-lavoro/diritto-sindacale/ccnl-metalmeccanica-industria-nuovi-minimi-tabellari/"],
+ ["CCNL Metalmeccanici 2025–2028 renewal summary (IPSOA)","https://www.ipsoa.it/documents/quotidiano/2025/12/12/rinnovo-ccnl-metalmeccanica-industria-novita"],
+ ["CCNL Federmeccanica text on sick pay (122/153/214 days)","https://prinsunrise.uniud.it/fileadmin/user_upload/CCNL_Federmeccanica_comporto.pdf"],
+ ["Malattia CCNL Metalmeccanici guide (PMI.it)","https://www.pmi.it/economia/lavoro/447111/malattia-ccnl-metalmeccanici-guida.html"],
+ ["Commercio: sick pay rules and apprentices (FiscoeTasse)","https://www.fiscoetasse.com/approfondimenti/17224-la-malattia-dellapprendista-nel-ccnl-terziario-distribuzione-e-servizi-confcommercio.html"],
+ ["Commercio: holidays, ROL and ex festività","https://www.dipendenti.it/guida/ccnl-commercio"],
+ ["Metalmeccanici: holidays by seniority","https://www.lexplain.it/ferie-contratto-metalmeccanici-industria-guida/"],
+ ["Maternity: 80% INPS and CCNL top-ups","https://www.dipendenti.it/guida/indennita-maternita-inps-dipendenti"],
+ ["Congedo parentale 2026: up to 14 years (INPS message 251)","https://www.pensionioggi.it/notizie/lavoro/congedo-parentale-dal-1-gennaio-2026-fruibile-sino-a-14-anni"],
+ ["TFR coefficient September 2026 (Assolombarda)","https://www.assolombarda.it/servizi/informazioni-economiche/trattamento-di-fine-rapporto-tfr-nota-informativa-settembre-2026"],
+ ["Automatic pension fund enrolment from 1 July 2026 (Ministry of Labour)","https://lavoro.gov.it/previdenza-complementare/comunicazione/notizie/previdenza-complementare-le-novita-della-legge-di-bilancio-2026-legge-1992025-vigore-dal-1deg-luglio-2026"],
+ ["Fringe benefit and meal vouchers 2026","https://www.leggioggi.it/fringe-benefitaziendali-2026-regole-di-quest-anno/"],
+ ["Addizionali comunali by city (Milan 0.8%, exemption 23,000)","https://www.pmi.it/impresa/contabilita-e-fisco/493120/addizionali-comunali-irpef-esenzioni-capoluoghi.html"],
+ ["Overtime percentages in CCNL Commercio","https://ilccnl.it/contratto/ccnl/commercio---confcommercio"]
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+const KEY="paghehub.v1";
+let S={read:{},checks:{},plan:{},cards:{},quiz:{}};
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);S=Object.assign(S,o);}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} refreshStats();}
+load();
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const eur=n=>n.toLocaleString("en-GB",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const modTitle=id=>(MODULES.find(m=>m.id===id)||{}).title||"";
+
+/* ---------- NAV ---------- */
+const TOOLS=[["home","Dashboard"],["plan","Study plan"],["cards","Flashcards"],["quiz","Quiz"],["glossary","Glossary"],["lab","Practice lab"],["sources","Sources"]];
+function buildNav(){
+  let h='<div class="navgroup">Start</div>';
+  TOOLS.slice(0,2).forEach(([id,t])=>h+=`<a href="#${id}" data-v="${id}"><span class="num">·</span>${t}</a>`);
+  h+='<div class="navgroup">Modules</div>';
+  MODULES.forEach((m,i)=>h+=`<a href="#${m.id}" data-v="${m.id}"><span class="num">${String(i+1).padStart(2,"0")}</span><span>${esc(m.title)}</span><span class="dot ${S.read[m.id]?"done":""}" aria-label="${S.read[m.id]?"completed":"not completed"}"></span></a>`);
+  h+='<div class="navgroup">Practice</div>';
+  TOOLS.slice(2).forEach(([id,t])=>h+=`<a href="#${id}" data-v="${id}"><span class="num">·</span>${t}</a>`);
+  $("#nav").innerHTML=h;
+}
+function markActive(v){$$("#nav a").forEach(a=>a.classList.toggle("active",a.dataset.v===v));}
+function route(){
+  let v=(location.hash||"#home").slice(1);
+  if(!document.getElementById("v-"+v)) v="home";
+  $$(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  $$("#nav a").forEach(a=>a.classList.toggle("active",a.dataset.v===v));
+  const m=MODULES.find(x=>x.id===v);
+  $("#crumb").textContent=m?`Module ${MODULES.indexOf(m)+1} of ${MODULES.length}`:(TOOLS.find(t=>t[0]===v)||["","Home"])[1];
+  $("#side").classList.remove("open");$("#menuBtn").setAttribute("aria-expanded","false");
+  hidePop();
+  window.scrollTo(0,0);
+  if(v==="cards") renderCard();
+}
+window.addEventListener("hashchange",route);
+$("#menuBtn").addEventListener("click",()=>{const o=$("#side").classList.toggle("open");$("#menuBtn").setAttribute("aria-expanded",o?"true":"false");});
+
+/* ---------- MODULE DONE BARS ---------- */
+function buildModules(){
+  MODULES.forEach((m,i)=>{
+    const sec=document.getElementById("v-"+m.id); if(!sec) return;
+    const next=MODULES[i+1];
+    let h=`<div style="flex:1 1 100%"><h3 style="margin:0 0 4px">Check yourself</h3><ul class="checks">`;
+    m.checks.forEach((c,j)=>{const id=`${m.id}c${j}`;h+=`<li><input type="checkbox" id="${id}" data-ck="${id}" ${S.checks[id]?"checked":""}><label for="${id}">${esc(c)}</label></li>`;});
+    h+=`</ul></div><button class="btn" data-done="${m.id}">${S.read[m.id]?"Completed ✓ (click to undo)":"Mark module as completed"}</button>`;
+    h+=`<a class="btn ghost" href="#cards" data-deck="${m.id}">Flashcards for this module</a>`;
+    if(next) h+=`<a class="btn ghost" href="#${next.id}">Next: ${esc(next.title)}</a>`;
+    const bar=document.createElement("div");bar.className="done-bar";bar.innerHTML=h;sec.appendChild(bar);
+  });
+  document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.dataset.ck;if(k){S.checks[k]=e.target.checked;save();}});
+  document.addEventListener("click",e=>{
+    const d=e.target.closest("[data-done]");
+    if(d){const id=d.dataset.done;S.read[id]=!S.read[id];d.textContent=S.read[id]?"Completed ✓ (click to undo)":"Mark module as completed";save();buildNav();markActive(id);}
+    const dk=e.target.closest("[data-deck]");
+    if(dk){$("#fcDeck").value=dk.dataset.deck;$("#fcMode").value="all";buildDeck();}
+  });
+}
+
+/* ---------- GLOSSARY LINKING + POPOVER ---------- */
+const GL=GLOSSARY.map((g,i)=>({i,term:g[0],full:g[1],def:g[2],alias:g[3]||[]}));
+const lookup=new Map();
+GL.forEach(g=>[g.term,...g.alias].forEach(a=>lookup.set(a.toLowerCase(),g)));
+const pats=[...lookup.keys()].sort((a,b)=>b.length-a.length).map(p=>p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+// Compatible with older browsers: no lookbehind, no \p{} classes
+const WCH="A-Za-z0-9\u00C0-\u024F";
+let RX=null;
+try{RX=new RegExp("(^|[^"+WCH+"])("+pats.join("|")+")(?!["+WCH+"])","gi");}catch(e){RX=null;}
+function isAcr(t){return /^[A-Z0-9.]{2,6}$/.test(t);}
+function linkTerms(root){
+  if(!RX) return;
+  let used=new Set();
+  root.querySelectorAll("h2, p, li, td, .card > b").forEach(bl=>{
+    if(bl.tagName==="H2"){used=new Set();return;}
+    if(bl.closest(".done-bar,.nolink,h1,h2,h3,h4,.chip,.pop,nav,.toolbar,label")) return;
+    const walker=document.createTreeWalker(bl,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(".term,a,button,.chip,code,label")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+    nodes.forEach(node=>{
+      const txt=node.nodeValue;RX.lastIndex=0;let m,last=0,frag=null;
+      while((m=RX.exec(txt))){
+        const tm=m[2],start=m.index+m[1].length;
+        const g=lookup.get(tm.toLowerCase());if(!g)continue;
+        if(isAcr(g.term)&&tm!==tm.toUpperCase())continue;
+        if(used.has(g.i))continue;used.add(g.i);
+        frag=frag||document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(txt.slice(last,start)));
+        const b=document.createElement("button");b.type="button";b.className="term";b.dataset.g=g.i;b.textContent=tm;
+        frag.appendChild(b);last=start+tm.length;
+      }
+      if(frag){frag.appendChild(document.createTextNode(txt.slice(last)));node.parentNode.replaceChild(frag,node);}
+    });
+  });
+}
+const pop=$("#pop");
+function showPop(btn){
+  const g=GL[+btn.dataset.g];
+  pop.innerHTML=`<button class="x" aria-label="Close">×</button><h4>${esc(g.term)}</h4><div class="full">${esc(g.full)}</div><div>${esc(g.def)}</div><div style="margin-top:8px"><a href="#glossary" data-gl="${g.i}">Open in glossary</a></div>`;
+  pop.hidden=false;
+  const r=btn.getBoundingClientRect();
+  const w=Math.min(380,window.innerWidth*0.92);
+  let left=r.left+window.scrollX;if(left+w>window.scrollX+window.innerWidth-12)left=window.scrollX+window.innerWidth-w-12;
+  pop.style.left=Math.max(8,left)+"px";pop.style.top=(r.bottom+window.scrollY+6)+"px";
+  pop.querySelector(".x").focus({preventScroll:true});
+}
+function hidePop(){pop.hidden=true;}
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".term");
+  if(t){e.preventDefault();showPop(t);return;}
+  if(e.target.closest(".x")){hidePop();return;}
+  const gl=e.target.closest("[data-gl]");
+  if(gl){hidePop();setTimeout(()=>focusGloss(+gl.dataset.gl),50);return;}
+  if(!e.target.closest(".pop"))hidePop();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hidePop();});
+
+/* ---------- GLOSSARY PAGE ---------- */
+function renderGloss(q){
+  q=(q||"").trim().toLowerCase();
+  const list=GL.slice().sort((a,b)=>a.term.localeCompare(b.term,"it"));
+  const shown=list.filter(g=>!q||(g.term+" "+g.full+" "+g.def+" "+g.alias.join(" ")).toLowerCase().includes(q));
+  $("#glList").innerHTML=shown.map(g=>`<div class="g" id="gl-${g.i}" data-letter="${g.term[0].toUpperCase()}"><b>${esc(g.term)}</b> <span class="full">${esc(g.full)}</span><div>${esc(g.def)}</div></div>`).join("")||'<p class="note">No term matches. Try the Italian or the English word.</p>';
+  const letters=[...new Set(list.map(g=>g.term[0].toUpperCase()))];
+  $("#glLetters").innerHTML=letters.map(l=>`<a href="#glossary" data-letter="${l}">${l}</a>`).join("");
+}
+function focusGloss(i){
+  $("#glSearch").value="";renderGloss("");
+  const el=document.getElementById("gl-"+i);if(el){el.classList.add("hit");el.scrollIntoView({block:"center"});setTimeout(()=>el.classList.remove("hit"),2200);}
+}
+$("#glSearch").addEventListener("input",e=>renderGloss(e.target.value));
+$("#glLetters").addEventListener("click",e=>{const a=e.target.closest("[data-letter]");if(!a)return;e.preventDefault();const el=document.querySelector(`#glList .g[data-letter="${a.dataset.letter}"]`);if(el)el.scrollIntoView({block:"start"});});
+
+/* ---------- PLAN ---------- */
+function renderPlan(){
+  let n=0,h="";
+  PLAN.forEach((w,wi)=>{
+    const ids=w.sessions.map((_,si)=>`w${wi}s${si}`);const d=ids.filter(i=>S.plan[i]).length;
+    h+=`<div class="week"><h3>${esc(w.week)} <span class="pill ${d===ids.length?"ok":""}">${d}/${ids.length}</span></h3>`;
+    w.sessions.forEach((s,si)=>{n++;const id=`w${wi}s${si}`;
+      h+=`<div class="session ${S.plan[id]?"done":""}"><input type="checkbox" id="pl-${id}" data-pl="${id}" ${S.plan[id]?"checked":""}><div><label class="stitle" for="pl-${id}">${esc(s.t)}</label><ul>${s.items.map(it=>`<li>${linkify(it)}</li>`).join("")}</ul></div></div>`;});
+    h+=`</div>`;
+  });
+  $("#planList").innerHTML=h;
+  const done=Object.values(S.plan).filter(Boolean).length;
+  $("#planBar").style.width=(done/n*100)+"%";$("#planTxt").textContent=`${done} of ${n} sessions done`;
+}
+function linkify(t){
+  let s=esc(t);
+  s=s.replace(/Module (\d+)/g,(m,k)=>`<a href="#m${k}">${m}</a>`);
+  s=s.replace(/Flashcards(?=:)/g,'<a href="#cards">Flashcards</a>').replace(/Quiz(?=:)/g,'<a href="#quiz">Quiz</a>').replace(/Lab (\d)/g,'<a href="#lab">Lab $1</a>');
+  return s;
+}
+$("#planList").addEventListener("change",e=>{const id=e.target.dataset.pl;if(!id)return;S.plan[id]=e.target.checked;save();renderPlan();});
+
+/* ---------- STATS / HOME ---------- */
+function refreshStats(){
+  const read=MODULES.filter(m=>S.read[m.id]).length;
+  const plDone=Object.values(S.plan).filter(Boolean).length,plN=PLAN.reduce((a,w)=>a+w.sessions.length,0);
+  const known=CARDS.filter((c,i)=>S.cards[i]==="known").length;
+  const best=S.quiz.all!=null?S.quiz.all+"%":"–";
+  $("#stats").innerHTML=[
+    [read+"/"+MODULES.length,"modules completed",read/MODULES.length],
+    [plDone+"/"+plN,"plan sessions done",plDone/plN],
+    [known+"/"+CARDS.length,"flashcards known",known/CARDS.length],
+    [best,"best score, full quiz",S.quiz.all!=null?S.quiz.all/100:0]
+  ].map(([b,s,p])=>`<div class="card stat"><b>${b}</b><span>${s}</span><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div></div>`).join("");
+  $("#homeMods").innerHTML=MODULES.map((m,i)=>`<a class="modrow" href="#${m.id}"><span class="n">${String(i+1).padStart(2,"0")}</span><span><b>${esc(m.title)}</b><small>${esc(m.short)} · ${m.mins} min</small></span><span class="pill ${S.read[m.id]?"ok":""}">${S.read[m.id]?"Done":"To do"}</span></a>`).join("");
+  $("#topProgress").textContent=`${read}/${MODULES.length} modules · ${known} cards known`;
+}
+
+/* ---------- PROGRESS EXPORT ---------- */
+$("#copyProg").addEventListener("click",async()=>{
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  try{await navigator.clipboard.writeText(code);$("#progMsg").textContent="Copied. Paste it on your other device.";}
+  catch(e){$("#importBox").hidden=false;$("#importText").value=code;$("#importText").select();$("#progMsg").textContent="Copy the code from the box.";}
+});
+$("#showImport").addEventListener("click",()=>{$("#importBox").hidden=!$("#importBox").hidden;});
+$("#doImport").addEventListener("click",()=>{
+  try{const o=JSON.parse(decodeURIComponent(escape(atob($("#importText").value.trim()))));S=Object.assign({read:{},checks:{},plan:{},cards:{},quiz:{}},o);save();location.reload();}
+  catch(e){$("#progMsg").textContent="That code could not be read. Copy it again and paste the whole text.";}
+});
+let resetArmed=false;
+$("#resetProg").addEventListener("click",()=>{
+  if(!resetArmed){resetArmed=true;$("#resetProg").textContent="Click again to erase all progress";setTimeout(()=>{resetArmed=false;$("#resetProg").textContent="Reset progress";},4000);return;}
+  S={read:{},checks:{},plan:{},cards:{},quiz:{}};save();location.reload();
+});
+
+/* ---------- FLASHCARDS ---------- */
+let deck=[],pos=0;
+function buildDeckSelect(){
+  $("#fcDeck").innerHTML='<option value="all">All modules</option>'+MODULES.map((m,i)=>`<option value="${m.id}">${i+1}. ${esc(m.title)}</option>`).join("");
+  $("#qzDeck").innerHTML='<option value="all">All topics (full test)</option>'+MODULES.map((m,i)=>`<option value="${m.id}">${i+1}. ${esc(m.title)}</option>`).join("");
+}
+function buildDeck(){
+  const d=$("#fcDeck").value,mode=$("#fcMode").value;
+  deck=CARDS.map((c,i)=>i).filter(i=>(d==="all"||CARDS[i][0]===d)&&(mode==="all"||(mode==="known"?S.cards[i]==="known":S.cards[i]!=="known")));
+  pos=0;renderCard();
+}
+function renderCard(){
+  const fc=$("#fc");fc.classList.remove("flip");
+  const known=CARDS.filter((c,i)=>S.cards[i]==="known").length;
+  if(!deck.length){$("#fcQ").textContent="No cards here. Choose another deck, or show all cards.";$("#fcA").textContent="";$("#fcMetaF").textContent="";$("#fcMetaB").textContent="";$("#fcCount").textContent=`${known} of ${CARDS.length} known`;return;}
+  if(pos>=deck.length)pos=0;if(pos<0)pos=deck.length-1;
+  const i=deck[pos],c=CARDS[i];const meta=`${modTitle(c[0])} · ${pos+1}/${deck.length}${S.cards[i]==="known"?" · known":S.cards[i]==="learning"?" · still learning":""}`;
+  $("#fcQ").textContent=c[1];$("#fcA").innerHTML=`<div style="font-size:1.08rem">${esc(c[2])}</div>`;
+  $("#fcMetaF").textContent=meta;$("#fcMetaB").textContent=meta;
+  $("#fcCount").textContent=`${known} of ${CARDS.length} known`;
+}
+function mark(v){if(!deck.length)return;S.cards[deck[pos]]=v;save();if($("#fcMode").value==="learn"&&v==="known"){deck.splice(pos,1);}else pos++;renderCard();}
+$("#fc").addEventListener("click",()=>$("#fc").classList.toggle("flip"));
+$("#fc").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();$("#fc").classList.toggle("flip");}if(e.key==="ArrowRight"){pos++;renderCard();}if(e.key==="ArrowLeft"){pos--;renderCard();}});
+$("#fcNext").addEventListener("click",()=>{pos++;renderCard();});
+$("#fcPrev").addEventListener("click",()=>{pos--;renderCard();});
+$("#fcKnow").addEventListener("click",()=>mark("known"));
+$("#fcLearn").addEventListener("click",()=>mark("learning"));
+$("#fcShuffle").addEventListener("click",()=>{for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}pos=0;renderCard();});
+$("#fcDeck").addEventListener("change",buildDeck);$("#fcMode").addEventListener("change",buildDeck);
+
+/* ---------- QUIZ ---------- */
+let qz={list:[],i:0,score:0,deck:"all",answered:false};
+function qzBest(){const d=$("#qzDeck").value;$("#qzBest").textContent=S.quiz[d]!=null?`Best score: ${S.quiz[d]}%`:"Not taken yet";}
+function startQuiz(){
+  const d=$("#qzDeck").value;qz={deck:d,i:0,score:0,answered:false,list:QUIZ.map((q,i)=>i).filter(i=>d==="all"||QUIZ[i][0]===d)};
+  for(let i=qz.list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qz.list[i],qz.list[j]]=[qz.list[j],qz.list[i]];}
+  renderQ();
+}
+function renderQ(){
+  const box=$("#qzBox");
+  if(qz.i>=qz.list.length){
+    const pct=Math.round(qz.score/qz.list.length*100);
+    if(S.quiz[qz.deck]==null||pct>S.quiz[qz.deck])S.quiz[qz.deck]=pct;save();qzBest();
+    box.innerHTML=`<h3 style="margin-top:0">Result: ${qz.score}/${qz.list.length} (${pct}%)</h3><p>${pct>=90?"Excellent. You are ready for real cases on this topic.":pct>=70?"Good. Re-read the modules for the questions you missed.":"Go back to the module and the flashcards, then try again."}</p><button class="btn small" id="qzAgain">Try again</button>`;
+    $("#qzAgain").addEventListener("click",startQuiz);return;
+  }
+  const q=QUIZ[qz.list[qz.i]];qz.answered=false;
+  box.innerHTML=`<div class="note">${esc(modTitle(q[0]))} · question ${qz.i+1} of ${qz.list.length} · score ${qz.score}</div><h3 style="margin-top:6px">${esc(q[1])}</h3>${q[2].map((o,k)=>`<button class="qopt" data-k="${k}">${esc(o)}</button>`).join("")}<div id="qzEx"></div>`;
+  box.querySelectorAll(".qopt").forEach(b=>b.addEventListener("click",()=>{
+    if(qz.answered)return;qz.answered=true;const k=+b.dataset.k;
+    box.querySelectorAll(".qopt").forEach(x=>{if(+x.dataset.k===q[3])x.classList.add("right");});
+    if(k===q[3])qz.score++;else b.classList.add("wrong");
+    $("#qzEx").innerHTML=`<div class="explain"><b>${k===q[3]?"Correct.":"Not quite."}</b> ${esc(q[4])}</div><div style="margin-top:10px"><button class="btn small" id="qzNext">${qz.i+1<qz.list.length?"Next question":"See result"}</button> <a href="#${q[0]}">Review the module</a></div>`;
+    $("#qzNext").addEventListener("click",()=>{qz.i++;renderQ();});
+  }));
+}
+$("#qzStart").addEventListener("click",startQuiz);$("#qzDeck").addEventListener("change",qzBest);
+
+/* ---------- LAB ---------- */
+function irpef(r){let t=0;[[0,28000,.23],[28000,50000,.33],[50000,1e12,.43]].forEach(([lo,hi,a])=>{if(r>lo)t+=(Math.min(r,hi)-lo)*a;});return t;}
+function det13(r){let d=r<=15000?1955:r<=28000?1910+1190*(28000-r)/13000:r<=50000?1910*(50000-r)/22000:0;if(r>25000&&r<=35000)d+=65;return d;}
+function regL(r){let t=0;[[0,15000,.0123],[15000,28000,.0158],[28000,50000,.0172],[50000,1e12,.0173]].forEach(([lo,hi,a])=>{if(r>lo)t+=(Math.min(r,hi)-lo)*a;});return t;}
+const row=(a,b,strong)=>`<tr><td>${strong?"<b>"+a+"</b>":a}</td><td class="n">${strong?"<b>"+b+"</b>":b}</td></tr>`;
+function lab1(){
+  const m=+$("#r_m").value||0,c=$("#r_c").value,h=+$("#r_h").value||0,p=+$("#r_p").value||0;
+  const hd=c==="c"?168:173,hr=m/hd;
+  let o=row("Hourly rate (÷"+hd+")",eur(hr));
+  if(c==="c")o+=row("Daily rate (÷26)",eur(m/26));
+  o+=row(`Overtime hour (+${p}%)`,eur(hr*(1+p/100)))+row(`${h} overtime hours`,eur(hr*(1+p/100)*h),true);
+  $("#r_out").innerHTML=o;
+}
+function lab2(){
+  const m=+$("#n_m").value||0,k=+$("#n_k").value,ip=+$("#n_i").value/100,res=$("#n_r").value;
+  const ral=m*k,inps=ral*ip,imp=ral-inps,il=irpef(imp),d=det13(imp);
+  let se=0,ud=0;if(ral<=20000){se=ral*(ral<=8500?.071:ral<=15000?.053:.048);}else if(imp<=32000)ud=1000;else if(imp<=40000)ud=1000*(40000-imp)/8000;
+  const net=Math.max(0,il-d-ud);let ti=0;if(imp<=15000&&il>d)ti=1200;
+  const rg=res==="none"?0:regL(imp),cm=res==="mi"?(imp<=23000?0:imp*.008):0;
+  const netto=ral-inps-net-rg-cm+se+ti;
+  let o=row("RAL",eur(ral))+row(`INPS worker ${($("#n_i").value)}%`,"−"+eur(inps))+row("Imponibile fiscale",eur(imp))+row("IRPEF lorda (23/33/43%)",eur(il))+row("Detrazione lavoro dipendente","−"+eur(d))+row("Cuneo: ulteriore detrazione","−"+eur(ud))+row("IRPEF netta","−"+eur(net));
+  if(se)o+=row("Cuneo: tax-free sum (added)","+"+eur(se));
+  if(ti)o+=row("Trattamento integrativo (added)","+"+eur(ti));
+  if(res!=="none")o+=row("Addizionale regionale Lombardia","−"+eur(rg));
+  if(res==="mi")o+=row("Addizionale comunale Milano","−"+eur(cm));
+  o+=row("Net per year",eur(netto),true)+row(`Average per payment (÷${k})`,eur(netto/k));
+  $("#n_out").innerHTML=o;
+}
+function lab3(){
+  const c=$("#s_c").value,n=Math.max(1,+$("#s_d").value||1),ev=+$("#s_e").value||1,full=+$("#s_s").value;
+  const bands=[];
+  if(c==="c"){
+    const car=ev<=2?"100%":ev===3?"66%":ev===4?"50%":"0% (unless hospital or other exception)";
+    bands.push(["1–3","0%",`Employer pays ${car}`,car]);
+    if(n>3)bands.push([`4–${Math.min(n,20)}`,"50%","Employer tops up to 75% (net)","75%"]);
+    if(n>20)bands.push([`21–${Math.min(n,180)}`,"66.66%","Employer tops up to 100% (net)","100%"]);
+    if(n>180)bands.push([`181–${n}`,"0%","Comporto (180 days/year) exceeded","—"]);
+  }else{
+    const comp={122:183,153:274,214:365}[full];const ino=c==="mo";
+    bands.push(["1–3","0%","Employer pays 100% (carenza)","100%"]);
+    const a=Math.min(n,full);
+    if(n>3){
+      if(a>3){if(ino){bands.push([`4–${Math.min(a,20)}`,"50%","Employer tops up to 100%","100%"]);if(a>20)bands.push([`21–${Math.min(a,180)}`,"66.66%","Employer tops up to 100%","100%"]);if(a>180)bands.push([`181–${a}`,"0% (INPS max 180 days a year)","Employer pays 100%","100%"]);}
+      else bands.push([`4–${a}`,"0% (impiegati in industry)","Employer pays everything","100%"]);}
+      if(n>full){const b=Math.min(n,comp);bands.push([`${full+1}–${b}`,ino?(full<180?"66.66% (to day 180)":"0%"):"0%",ino?"Employer tops up to 80%":"Employer pays 80%","80%"]);}
+      if(n>comp)bands.push([`${comp+1}–${n}`,"—",`Comporto of ${comp} days exceeded`,"—"]);
+    }
+  }
+  $("#s_out").innerHTML=`<tr><th>Days</th><th>INPS pays</th><th>Employer</th><th class="n">Total target</th></tr>`+bands.map(b=>`<tr><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td><td class="n">${b[3]}</td></tr>`).join("");
+}
+function lab4(){
+  const r=+$("#t_r").value||0,f=+$("#t_f").value||0,k=+$("#t_k").value||0;
+  const q=r/13.5,c=r*.005,rv=f*k/100,tax=rv*.17;
+  $("#t_out").innerHTML=row("Gross quota (÷13.5)",eur(q))+row("0.50% contribution","−"+eur(c))+row("Net quota of the year",eur(q-c),true)+row("Revaluation of previous TFR",eur(rv))+row("17% tax on revaluation","−"+eur(tax))+row("TFR fund after this year",eur(f+rv-tax+q-c),true);
+}
+function monthsCounted(s,e,from,to){
+  let n=0;for(let y=from.getFullYear(),mo=from.getMonth();new Date(y,mo,1)<=to;mo++){if(mo>11){mo=0;y++;}
+    const ms=new Date(y,mo,1),me=new Date(y,mo+1,0);const a=s>ms?s:ms,b=e<me?e:me;
+    if(b>=a&&((b-a)/864e5+1)>=15)n++;if(y===to.getFullYear()&&mo===to.getMonth())break;}
+  return n;
+}
+function lab5(){
+  const s=new Date($("#a_s").value),e=new Date($("#a_e").value),m=+$("#a_m").value||0,c=$("#a_c").value;
+  if(isNaN(s)||isNaN(e)||e<s){$("#a_out").innerHTML=row("Check the dates","end must be after start");return;}
+  const y=e.getFullYear();const m13=monthsCounted(s,e,new Date(y,0,1),new Date(y,11,31));
+  let o=row(`13th: months counted in ${y}`,m13)+row("13th amount",eur(m*m13/12),true);
+  if(c==="c"){const st=e.getMonth()>=6?new Date(y,6,1):new Date(y-1,6,1);const end=new Date(st.getFullYear()+1,5,30);const m14=monthsCounted(s,e,st,end);
+    o+=row(`14th: months counted (from ${st.toLocaleDateString("en-GB",{month:"short",year:"numeric"})})`,m14)+row("14th amount",eur(m*m14/12),true)+row("Holidays accrued this year (26/12 a month)",(26/12*m13).toFixed(2)+" days");}
+  else o+=row("Holidays accrued this year (160 h/12)",(160/12*m13).toFixed(2)+" hours")+row("PAR accrued this year (104 h/12)",(104/12*m13).toFixed(2)+" hours");
+  $("#a_out").innerHTML=o;
+}
+[["#r_m,#r_c,#r_h,#r_p",lab1],["#n_m,#n_k,#n_i,#n_r",lab2],["#s_c,#s_d,#s_e,#s_s",lab3],["#t_r,#t_f,#t_k",lab4],["#a_s,#a_e,#a_m,#a_c",lab5]].forEach(([sel,fn])=>{$$(sel).forEach(el=>{el.addEventListener("input",fn);el.addEventListener("change",fn);});fn();});
+$("#r_c").addEventListener("change",()=>{$("#r_p").value=$("#r_c").value==="c"?15:25;$("#r_m").value=$("#r_c").value==="c"?"1818.75":"2211.43";lab1();});
+$("#a_c").addEventListener("change",()=>{$("#a_m").value=$("#a_c").value==="c"?"1818.75":"2211.43";lab5();});
+
+/* ---------- SOURCES ---------- */
+$("#srcList").innerHTML=SOURCES.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("");
+
+/* ---------- INIT ---------- */
+try{
+  buildNav();buildModules();buildDeckSelect();renderPlan();renderGloss("");refreshStats();qzBest();
+  $("#qzBox").innerHTML='<p style="margin:0">Pick a topic and press <b>Start</b>. Questions are shuffled each time.</p>';
+  buildDeck();
+  document.documentElement.classList.add("js-ready");
+  route();
+}catch(e){document.documentElement.classList.remove("js-ready");if(window.console)console.error("Hub init failed",e);}
+try{$$(".module").forEach(linkTerms);linkTerms($("#v-home"));}catch(e){if(window.console)console.error("Glossary links failed",e);}
+})();
+
+</script>
+</body>
+</html>
